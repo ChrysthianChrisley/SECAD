@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SECAD | Judicial - Atualização por PDF</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #f3f6fa;
+      --bg-card: #ffffff;
+      --bg-banner: #153e5f;
+      --bg-tab: #edf3f8;
+      --bg-tab-hover: #dcecf7;
+      --bg-stripe: #f6f9fc;
+      --primary: #075f92;
+      --primary-hover: #064b73;
+      --focus-ring: #299ca8;
+      --text-main: #172b43;
+      --text-body: #243d54;
+      --text-muted: #52677a;
+      --border-soft: #dbe4ee;
+      --border-input: #bdcbd9;
+      --ok-bg: #e8f5eb;
+      --ok-border: #a5ceb0;
+      --ok-text: #18582b;
+      --err-bg: #fff0ef;
+      --err-border: #d99c95;
+      --err-text: #9b2226;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6c67a;
+      --warn-text: #7a5200;
+      --info-bg: #edf3f8;
+      --info-border: #c5dbe9;
+      --info-text: #163c5b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Cabeçalho institucional idêntico ao SECAD Judicial */
+    .secad-topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: 0 2px 6px rgba(22, 53, 75, 0.05);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .secad-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .secad-brand img {
+      max-width: 175px;
+      max-height: 60px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .secad-brand-fallback {
+      font-weight: 700;
+      font-size: 16px;
+      color: #123554;
+      letter-spacing: 0.04em;
+    }
+
+    .secad-system-title {
+      text-align: center;
+      flex: 1;
+      color: #123554;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .secad-system-sub {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      text-transform: none;
+      margin-top: 2px;
+    }
+
+    .secad-topbar-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Barra de navegação estilo tabsF do SECAD */
+    .secad-tabs {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .secad-tab-btn {
+      background: var(--bg-tab);
+      color: #163c5b;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font: 600 13px/1.3 'Segoe UI', Arial, sans-serif;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .secad-tab-btn:hover:not(:disabled) {
+      background: var(--bg-tab-hover);
+      border-color: #c5dbe9;
+    }
+
+    .secad-tab-btn.active {
+      background: var(--bg-banner);
+      color: #ffffff;
+    }
+
+    .secad-tab-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Faixa azul escura do módulo Judicial (table bgcolor=#3399cc -> #153e5f em legacy.css) */
+    .secad-module-bar {
+      background: var(--bg-banner);
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .secad-module-bar h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .secad-module-bar .folder-path {
+      font-size: 12px;
+      color: #d6e6f2;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+
+    main {
+      max-width: 1380px;
+      margin: 20px auto 32px;
+      padding: 0 20px;
+    }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 7px;
+      border: 1px solid var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-text);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .alert-banner.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .alert-banner.success {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .alert-banner.warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards de resumo */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 14px 18px;
+      box-shadow: 0 2px 8px rgba(18, 53, 84, 0.04);
+    }
+
+    .summary-card .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-card .value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text-main);
+    }
+
+    .summary-card.ok .value {
+      color: var(--ok-text);
+    }
+
+    .summary-card.err .value {
+      color: var(--err-text);
+    }
+
+    .summary-card.warn .value {
+      color: var(--warn-text);
+    }
+
+    /* Painel de controles */
+    .controls-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(18, 53, 84, 0.04);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .controls-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .field-group input[type="text"],
+    .field-group select {
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .field-group input[type="text"] {
+      width: 145px;
+    }
+
+    .field-group select {
+      min-width: 220px;
+    }
+
+    /* Módulo TRT - Cartão de regras por faixa e férias */
+    .trt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(18, 53, 84, 0.05);
+    }
+
+    .trt-card-header {
+      background: var(--bg-banner);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .trt-card-header h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .trt-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trt-card-actions button {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .trt-rules-wrap {
+      overflow-x: auto;
+      padding: 12px 16px 14px;
+    }
+
+    .trt-rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .trt-rules-table th {
+      background: var(--bg-tab);
+      color: #163c5b;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .trt-rules-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e7edf3;
+      vertical-align: middle;
+    }
+
+    .trt-rules-table input[type="number"] {
+      width: 72px;
+      min-height: 32px;
+      padding: 5px 7px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+
+    .trt-rules-table input[type="text"] {
+      width: 100%;
+      min-width: 175px;
+      min-height: 32px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+    }
+
+    .trt-rules-table input[type="text"]:disabled {
+      background: #edf2f7;
+      color: var(--text-muted);
+    }
+
+    .trt-preview {
+      font-size: 12px;
+      color: var(--text-body);
+      background: var(--bg-stripe);
+      border: 1px solid var(--border-soft);
+      border-radius: 5px;
+      padding: 5px 8px;
+    }
+
+    .trt-preview.ferias {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .trt-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .trt-pill {
+      background: var(--bg-card);
+      color: #163c5b;
+      border: 1px solid var(--border-input);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font: 600 12px/1.3 'Segoe UI', Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .trt-pill:hover {
+      background: var(--bg-tab);
+    }
+
+    .trt-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .trt-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-tab);
+      color: #163c5b;
+      border: 1px solid #c5dbe9;
+    }
+
+    .trt-tag.ferias {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: var(--warn-border);
+    }
+
+    .trt-tag.fora {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      font-size: 13px;
+      color: var(--text-body);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-inline input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .controls-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      min-height: 38px;
+      padding: 8px 16px;
+      border-radius: 5px;
+      font: 600 13px/1.3 'Segoe UI', Arial, sans-serif;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--border-input);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-tab);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Tabela principal estilo SECAD */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(18, 53, 84, 0.05);
+    }
+
+    .table-header-bar {
+      background: var(--bg-banner);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: var(--bg-tab);
+      color: #163c5b;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e7edf3;
+      color: var(--text-body);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--bg-stripe);
+    }
+
+    tbody tr:hover {
+      background: #eef5fb;
+    }
+
+    .col-check {
+      width: 38px;
+      text-align: center;
+    }
+
+    .col-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .pdf-name {
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .proc-num {
+      font-family: Consolas, 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: #123554;
+    }
+
+    .despacho-input {
+      width: 100%;
+      min-width: 240px;
+      min-height: 54px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #ffffff;
+      resize: vertical;
+    }
+
+    .instance-select {
+      margin-top: 6px;
+      width: 100%;
+      min-height: 32px;
+      padding: 5px 8px;
+      border: 1px solid var(--warn-border);
+      border-radius: 5px;
+      font: inherit;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-aguardando {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .badge-encontrado {
+      background: #e6f2fa;
+      border-color: #9ecae6;
+      color: #075f92;
+    }
+
+    .badge-atualizado {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge-ja_atualizado,
+    .badge-multiplos {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .badge-nao_encontrado,
+    .badge-erro {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .update-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      font-size: 12.5px;
+    }
+
+    .update-box.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .update-box.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .update-box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .update-date {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .btn-create-proc {
+      margin-top: 8px;
+      padding: 6px 12px;
+      min-height: 32px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #ffffff;
+      border: 1px solid var(--primary);
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-create-proc:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    /* Modal nativo <dialog> para inclusão de processo (BDProcessoInc.asp) */
+    dialog.secad-dialog {
+      padding: 0;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      width: min(760px, calc(100vw - 28px));
+      max-height: calc(100vh - 28px);
+      overflow: auto;
+      box-shadow: 0 18px 42px rgba(16, 47, 76, 0.28);
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .dialog-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--bg-banner);
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 5px;
+      margin: 4px 0 0;
+    }
+
+    .dialog-field input[type="search"] {
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #ffffff;
+      width: 100%;
+    }
+
+    dialog.secad-dialog::backdrop {
+      background: rgba(16, 47, 76, 0.48);
+    }
+
+    .dialog-header {
+      background: var(--bg-banner);
+      color: #ffffff;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .dialog-close {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .dialog-close:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .dialog-body {
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .dialog-file-ref {
+      background: var(--bg-tab);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: var(--text-body);
+    }
+
+    .dialog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .dialog-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dialog-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .dialog-field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .dialog-field input[type="text"],
+    .dialog-field input[type="password"],
+    .dialog-field select {
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-input);
+      border-radius: 5px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+      width: 100%;
+    }
+
+    .dialog-field input.mono-input {
+      font-family: Consolas, 'Courier New', monospace;
+      font-weight: 700;
+    }
+
+    .dialog-footer {
+      padding: 13px 20px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-stripe);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .dialog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      max-width: 1380px;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .controls-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .controls-actions {
+        justify-content: flex-start;
+      }
+    }
+
+    @media print {
+
+      .secad-tabs,
+      .controls-card,
+      .col-check {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .despacho-input {
+        border: 0;
+        padding: 0;
+        resize: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="secad-topbar">
+    <div class="secad-brand">
+      <img src="/assets/pguerj-uerj.png" alt="PGUERJ e UERJ"
+        onerror="this.style.display='none'; document.getElementById('brandFallback').classList.remove('hidden');">
+      <span id="brandFallback" class="secad-brand-fallback hidden">PGUERJ / UERJ</span>
+    </div>
+    <div class="secad-system-title">
+      SCD - JUDICIAL
+      <span class="secad-system-sub">Rotina diária de atualização de andamentos a partir de Documentos_PDF</span>
+    </div>
+    <div class="secad-topbar-meta">
+      <div id="userStatusLabel">Verificando acesso...</div>
+      <div id="clockLabel"></div>
+    </div>
+  </header>
+
+  <nav class="secad-tabs" aria-label="Ações do painel">
+    <button type="button" class="secad-tab-btn active" id="tabRotina">ANDAMENTOS POR PDF</button>
+    <button type="button" class="secad-tab-btn" id="tabTrt">TRT</button>
+    <button type="button" class="secad-tab-btn" id="btnRecarregarTab">RECARREGAR PASTA</button>
+    <button type="button" class="secad-tab-btn" id="btnExportarCsv">EXPORTAR RELATÓRIO CSV</button>
+    <button type="button" class="secad-tab-btn" id="btnDadosAcesso">DADOS DE ACESSO</button>
+    <button type="button" class="secad-tab-btn" id="btnEncerrarApp" style="margin-left:auto;">ENCERRAR PAINEL</button>
+  </nav>
+
+  <div class="secad-module-bar">
+    <h1 id="moduleBarTitle">JUDICIAL - ATUALIZAÇÃO DE ANDAMENTOS (DOCUMENTOS PDF)</h1>
+    <span class="folder-path" id="folderPath">Documentos_PDF</span>
+  </div>
+
+  <main>
+    <div id="statusBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+    <section id="trtRegrasSection" class="trt-card hidden" aria-label="Regras de distribuição TRT e férias">
+      <div class="trt-card-header">
+        <h2>REGRAS TRT — PROCURADORES POR FINAL DO PROCESSO E FÉRIAS</h2>
+        <div class="trt-card-actions">
+          <button type="button" class="btn-secondary" id="btnTrtAddFaixa">+ Adicionar faixa</button>
+          <button type="button" class="btn-secondary" id="btnTrtRestaurar">Restaurar padrão</button>
+          <button type="button" class="btn-primary" id="btnTrtSalvar">Salvar regras</button>
+        </div>
+      </div>
+      <div class="trt-rules-wrap">
+        <table class="trt-rules-table">
+          <thead>
+            <tr>
+              <th>Final início</th>
+              <th>Final fim</th>
+              <th>Procurador titular</th>
+              <th>Em férias?</th>
+              <th>Procurador substituto (férias)</th>
+              <th>Despacho gerado</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyTrtRegras"></tbody>
+        </table>
+        <datalist id="trtProcuradoresSugestoes"></datalist>
+        <div class="meta-line" style="margin-top:8px;">
+          Identificação automática pelo final do número TRT (ex.: <strong>5.01.0024</strong> = final
+          <strong>24</strong>). Alterar o procurador ou marcar <strong>Em férias</strong> atualiza os despachos da
+          tabela imediatamente.
+        </div>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumo da rotina">
+      <div class="summary-card">
+        <div class="label" id="statTotalLabel">Arquivos PDF</div>
+        <div class="value" id="statTotal">0</div>
+      </div>
+      <div class="summary-card ok">
+        <div class="label">Atualizados</div>
+        <div class="value" id="statAtualizados">0</div>
+      </div>
+      <div class="summary-card err">
+        <div class="label">Não constam no sistema</div>
+        <div class="value" id="statNaoEncontrados">0</div>
+      </div>
+      <div class="summary-card warn">
+        <div class="label">Erros / Avisos</div>
+        <div class="value" id="statErros">0</div>
+      </div>
+    </section>
+
+    <section class="controls-card" aria-label="Controles de execução">
+      <div class="controls-options">
+        <div class="field-group">
+          <label for="selectSubpasta">Pasta de leitura</label>
+          <select id="selectSubpasta" aria-label="Selecionar pasta ou subpasta de PDFs">
+            <option value="">Documentos_PDF (raiz)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="inputData">Data do andamento (opcional)</label>
+          <input type="text" id="inputData" placeholder="DD/MM/AAAA" maxlength="10"
+            title="Deixe em branco para usar a data atual do servidor SECAD">
+        </div>
+
+        <label class="checkbox-inline" for="chkEvitarDuplicidade">
+          <input type="checkbox" id="chkEvitarDuplicidade" checked>
+          <span>Evitar duplicidade no mesmo dia</span>
+        </label>
+      </div>
+
+      <div class="controls-actions">
+        <button type="button" class="btn-secondary" id="btnRecarregar">Recarregar pasta</button>
+        <button type="button" class="btn-secondary" id="btnVerificar">Verificar no SECAD</button>
+        <button type="button" class="btn-primary" id="btnAtualizar">Atualizar andamentos</button>
+      </div>
+    </section>
+
+    <div id="trtFiltrosBar" class="trt-filter-bar hidden" aria-label="Filtrar processos TRT por faixa"></div>
+
+    <section class="table-card" aria-label="Lista de documentos PDF">
+      <div class="table-header-bar">
+        <span id="tableHeaderTitle">RELAÇÃO DE ARQUIVOS EM Documentos_PDF</span>
+        <span id="selectionCounter">0 selecionado(s)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input type="checkbox" id="chkTodos" aria-label="Selecionar todos os documentos" checked>
+              </th>
+              <th>Arquivo PDF</th>
+              <th>Processo (sem pontuação)</th>
+              <th>Despacho a registrar</th>
+              <th>Status</th>
+              <th>Última atualização / Retorno do SECAD</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyArquivos">
+            <tr>
+              <td colspan="6" class="empty-state">Carregando arquivos da pasta Documentos_PDF...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>SECAD · Rotina auxiliar de andamentos por PDF · <strong id="appVersionFooter">v0.5.0</strong></span>
+    <span>PGUERJ TI · Uso interno</span>
+  </footer>
+
+  <dialog id="modalConfig" class="secad-dialog" aria-labelledby="modalConfigTitulo">
+    <form id="formConfig" method="dialog">
+      <div class="dialog-header">
+        <h2 id="modalConfigTitulo">CONFIGURAR ACESSO AO SECAD</h2>
+        <button type="button" class="dialog-close" id="btnFecharConfig">Fechar</button>
+      </div>
+
+      <div class="dialog-body">
+        <div id="configIntro" class="dialog-file-ref">
+          Informe seu usuário e senha do SECAD. As credenciais são validadas no sistema e salvas apenas no seu perfil do
+          Windows com criptografia nativa (DPAPI).
+        </div>
+
+        <div id="configSucesso" class="alert-banner success hidden" role="status"></div>
+        <div id="configAlerta" class="alert-banner error hidden" role="alert"></div>
+
+        <div class="dialog-grid">
+          <div class="dialog-field">
+            <label for="cfgUsuario">Usuário do SECAD</label>
+            <input type="text" id="cfgUsuario" autocomplete="username" placeholder="nome.sobrenome" required>
+          </div>
+
+          <div class="dialog-field">
+            <label for="cfgSenha">Senha do SECAD</label>
+            <input type="password" id="cfgSenha" autocomplete="current-password" placeholder="Digite sua senha">
+          </div>
+
+          <div class="dialog-field full">
+            <label for="cfgBaseUrl">URL do SECAD</label>
+            <input type="text" id="cfgBaseUrl" class="mono-input" placeholder="http://secad.pguerj.uerj.br" required>
+          </div>
+
+          <div class="dialog-field full">
+            <label for="cfgSenhaExclusao">Senha para exclusão de andamentos (opcional)</label>
+            <input type="password" id="cfgSenhaExclusao"
+              placeholder="Opcional — deixe em branco se não utilizar exclusões">
+          </div>
+        </div>
+
+        <div id="configMetaInfo" class="meta-line"></div>
+      </div>
+
+      <div class="dialog-footer" style="justify-content:space-between;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary hidden" id="btnLimparConfig">Limpar credenciais salvas</button>
+        <div style="display:flex;gap:10px;margin-left:auto;">
+          <button type="button" class="btn-secondary" id="btnCancelarConfig">Cancelar</button>
+          <button type="submit" class="btn-primary" id="btnSalvarConfig">Validar e salvar</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="modalCriarProcesso" class="secad-dialog" aria-labelledby="modalCriarTitulo">
+    <form id="formCriarProcesso" method="dialog">
+      <div class="dialog-header">
+        <h2 id="modalCriarTitulo">JUDICIAL - INSERIR PROCESSO</h2>
+        <button type="button" class="dialog-close" id="btnFecharModal">Fechar</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="dialog-file-ref">
+          Arquivo: <strong id="modalArquivoNome"></strong>
+        </div>
+
+        <div id="modalSucesso" class="alert-banner success hidden" role="status"></div>
+        <div id="modalAlerta" class="alert-banner error hidden" role="alert"></div>
+
+        <div id="secIdentificacao">
+          <div class="dialog-section-title">Etapa 1 de 2 — Incluir Processo (BDProcessoInc)</div>
+          <div class="dialog-grid">
+            <div class="dialog-field full">
+              <label for="incNumero">Número Processo (número corrido, sem pontos e sem hífen)</label>
+              <input type="text" id="incNumero" class="mono-input" name="txtProcNumero" maxlength="30" required>
+            </div>
+
+            <div class="dialog-field">
+              <label for="incNumJuizo">Número Juízo</label>
+              <select id="incNumJuizo" name="txtProcNumJuizo" required>
+                <option value="0">-- Carregando --</option>
+              </select>
+            </div>
+
+            <div class="dialog-field">
+              <label for="incComarca">Comarca</label>
+              <select id="incComarca" name="txtProcComarca" required>
+                <option value="0">-- Carregando --</option>
+              </select>
+            </div>
+
+            <div class="dialog-field full">
+              <label for="incJuizo">Juízo</label>
+              <select id="incJuizo" name="txtProcJuizo" required>
+                <option value="0">-- Carregando --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="secDadosGerais">
+          <div class="dialog-section-title">Etapa 2 de 2 — Dados Gerais (BDProcessoAltDadosGerais)</div>
+          <div class="dialog-grid">
+            <div class="dialog-field">
+              <label for="incAutor">Autor</label>
+              <input type="text" id="incAutor" name="txtProcAutorPrincipal" maxlength="255"
+                placeholder="Nome do autor principal">
+            </div>
+
+            <div class="dialog-field">
+              <label for="incReu">Réu</label>
+              <input type="text" id="incReu" name="txtProcReu" maxlength="255" placeholder="Ex.: UERJ">
+            </div>
+
+            <div class="dialog-field">
+              <label for="incSetor">Setor</label>
+              <select id="incSetor" name="txtProcTipoSetor">
+                <option value="0">-- Carregando --</option>
+              </select>
+            </div>
+
+            <div class="dialog-field">
+              <label for="incDataEntrada">Entrada na UERJ (data do dia)</label>
+              <input type="text" id="incDataEntrada" class="mono-input" name="txtProcDataEntrada" maxlength="10"
+                placeholder="DD/MM/AAAA">
+            </div>
+
+            <div class="dialog-field full">
+              <label for="incFiltroResp">Procurador Responsável</label>
+              <input type="search" id="incFiltroResp"
+                placeholder="Digite parte do nome para filtrar os procuradores...">
+              <select id="incResponsavel" name="txtProcResponsavel">
+                <option value="0">-- Carregando --</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="secAndamentoModal">
+          <div class="dialog-section-title">Andamento automático</div>
+          <div class="dialog-grid">
+            <div class="dialog-field full">
+              <label for="incDespacho">Andamento a registrar logo após salvar os Dados Gerais</label>
+              <textarea id="incDespacho" class="despacho-input" maxlength="255"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn-secondary" id="btnCancelarModal">Cancelar</button>
+        <button type="submit" class="btn-primary" id="btnConfirmarIncluir">1. Incluir processo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const state = {
+      rows: [],
+      busy: false,
+      pasta: 'Documentos_PDF',
+      subpasta: '',
+      subpastas: [],
+      activeTab: 'geral', // 'geral' | 'trt'
+      trtFiltro: 'todos', // 'todos' | id da faixa | 'fora_faixa'
+      trtRegras: [
+        { id: 'faixa_1_24', inicio: 1, fim: 24, procurador: 'Dr. Gustavo', em_ferias: false, substituto: '' },
+        { id: 'faixa_25_50', inicio: 25, fim: 50, procurador: 'Dr. Leonardo Rocha', em_ferias: false, substituto: '' },
+        { id: 'faixa_51_82', inicio: 51, fim: 82, procurador: 'Dra. Priscila de Paula Cabral', em_ferias: false, substituto: '' },
+      ],
+      opcoesInclusao: null,
+      modalRowIdx: null,
+      modalMode: 'criar',
+      config: {
+        configurado: false,
+        fonte: 'nenhuma',
+        base_url: 'http://secad.pguerj.uerj.br',
+        username: '',
+        tem_senha: false,
+        tem_senha_exclusao: false,
+        caminho_config: '',
+      },
+    };
+
+    const NOMES_FEMININOS_JS = new Set([
+      'alice', 'aline', 'beatriz', 'berenice', 'caroline', 'clarice', 'cleide',
+      'cristiane', 'danielle', 'deborah', 'denise', 'diane', 'eliane', 'ester',
+      'esther', 'eunice', 'fabiane', 'gabrielle', 'gisele', 'gleice', 'hannah',
+      'helene', 'ingrid', 'iraci', 'irene', 'iris', 'isabel', 'ivone', 'janaine',
+      'janice', 'josiane', 'joyce', 'juliane', 'karine', 'kelly', 'lais', 'laís',
+      'lidiane', 'lilian', 'luciane', 'luciene', 'mariane', 'marilene', 'marlene',
+      'michele', 'mirelle', 'monique', 'nadine', 'neide', 'noemi', 'rachel',
+      'raquel', 'regiane', 'rosane', 'rosilene', 'rute', 'ruth', 'sarah',
+      'selene', 'simone', 'solange', 'sueli', 'suely', 'tatiane', 'thais',
+      'thaís', 'valdirene', 'viviane',
+    ]);
+    const NOMES_MASC_A_JS = new Set(['djalma', 'joshua', 'luca', 'mustafa', 'ubirajara', 'yuri']);
+
+    function formatarTratamentoProcuradorJS(nomeRaw) {
+      const nome = String(nomeRaw || '').replace(/\s+/g, ' ').trim();
+      if (!nome) return { artigo: '', tituloNome: '' };
+      const m = nome.match(/^(Dr(?:a|ª|º)?)\.?\s+(.+)$/i);
+      let ehDra = false;
+      let limpo = nome;
+      if (m) {
+        const tit = m[1].toLowerCase();
+        ehDra = tit === 'dra' || tit === 'drª';
+        limpo = m[2].trim().replace(/\.+$/, '');
+      } else {
+        const primeiro = nome.split(' ')[0].toLowerCase();
+        ehDra = NOMES_FEMININOS_JS.has(primeiro) || (primeiro.endsWith('a') && !NOMES_MASC_A_JS.has(primeiro));
+        limpo = nome.replace(/\.+$/, '');
+      }
+      return ehDra
+        ? { artigo: 'à', tituloNome: `Dra. ${limpo}` }
+        : { artigo: 'ao', tituloNome: `Dr. ${limpo}` };
+    }
+
+    function montarDespachoTrtRegra(regra) {
+      if (!regra) return 'Publicação encaminhada por e-mail.';
+      const titular = (regra.procurador || '').trim();
+      const substituto = (regra.substituto || '').trim();
+      const emFerias = Boolean(regra.em_ferias) && Boolean(substituto);
+      const alvo = emFerias ? substituto : titular;
+      const { artigo, tituloNome } = formatarTratamentoProcuradorJS(alvo);
+      const base = tituloNome
+        ? `Publicação encaminhada por e-mail ${artigo} ${tituloNome}.`
+        : 'Publicação encaminhada por e-mail.';
+      if (emFerias && titular) {
+        const titFmt = formatarTratamentoProcuradorJS(titular).tituloNome;
+        return `${base} (Férias ${titFmt})`;
+      }
+      return base;
+    }
+
+    function obterRegraTrtParaFinal(finalNum) {
+      if (finalNum === null || finalNum === undefined || Number.isNaN(Number(finalNum))) return null;
+      const n = Number(finalNum);
+      return state.trtRegras.find(r => n >= Number(r.inicio) && n <= Number(r.fim)) || null;
+    }
+
+    function getVisibleRowEntries() {
+      const entries = [];
+      state.rows.forEach((row, idx) => {
+        if (state.activeTab === 'trt') {
+          if (!row.eh_trt) return;
+          if (state.trtFiltro === 'fora_faixa') {
+            if (row.trt_regra_id) return;
+          } else if (state.trtFiltro !== 'todos') {
+            if (row.trt_regra_id !== state.trtFiltro) return;
+          }
+        }
+        entries.push({ row, idx });
+      });
+      return entries;
+    }
+
+    function recalcularLinhasPorAba() {
+      state.rows.forEach(row => {
+        const regra = row.eh_trt ? obterRegraTrtParaFinal(row.trt_final) : null;
+        row.trt_regra_id = regra ? regra.id : '';
+        row.trt_faixa_label = regra ? `${regra.inicio} a ${regra.fim}` : '';
+        row.trt_em_ferias = Boolean(regra && regra.em_ferias && regra.substituto);
+        row.trt_titular = regra ? regra.procurador : '';
+        row.trt_procurador_efetivo = regra
+          ? (row.trt_em_ferias ? regra.substituto : regra.procurador)
+          : '';
+        row.trt_despacho = regra ? montarDespachoTrtRegra(regra) : 'Publicação encaminhada por e-mail.';
+
+        if (!row.editado_manualmente) {
+          if (state.activeTab === 'trt' && row.eh_trt && regra) {
+            row.despacho = row.trt_despacho;
+          } else {
+            row.despacho = row.despacho_padrao_arquivo || 'Publicação encaminhada por e-mail.';
+          }
+        }
+      });
+    }
+
+    function renderTrtRegras() {
+      const tbody = document.getElementById('tbodyTrtRegras');
+      const datalist = document.getElementById('trtProcuradoresSugestoes');
+      const nomesSug = new Set(['Dr. Gustavo', 'Dr. Leonardo Rocha', 'Dra. Priscila de Paula Cabral', 'Dr. Antonio']);
+      state.trtRegras.forEach(r => {
+        if (r.procurador) nomesSug.add(r.procurador);
+        if (r.substituto) nomesSug.add(r.substituto);
+      });
+      datalist.innerHTML = Array.from(nomesSug).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+      tbody.innerHTML = state.trtRegras.map((regra, rIdx) => {
+        const previa = montarDespachoTrtRegra(regra);
+        const feriasAtiva = Boolean(regra.em_ferias) && Boolean((regra.substituto || '').trim());
+        const avisoFaltaSub = Boolean(regra.em_ferias) && !(regra.substituto || '').trim();
+        return `
+          <tr>
+            <td><input type="number" min="0" max="9999" class="trt-inp-inicio" data-ridx="${rIdx}" value="${escapeHtml(regra.inicio)}"></td>
+            <td><input type="number" min="0" max="9999" class="trt-inp-fim" data-ridx="${rIdx}" value="${escapeHtml(regra.fim)}"></td>
+            <td><input type="text" list="trtProcuradoresSugestoes" class="trt-inp-proc" data-ridx="${rIdx}" value="${escapeHtml(regra.procurador)}" placeholder="Ex.: Dr. Gustavo"></td>
+            <td style="text-align:center;">
+              <label class="checkbox-inline" style="justify-content:center;min-height:auto;">
+                <input type="checkbox" class="trt-chk-ferias" data-ridx="${rIdx}" ${regra.em_ferias ? 'checked' : ''}>
+                <span>Férias</span>
+              </label>
+            </td>
+            <td>
+              <input
+                type="text"
+                list="trtProcuradoresSugestoes"
+                class="trt-inp-sub"
+                data-ridx="${rIdx}"
+                value="${escapeHtml(regra.substituto || '')}"
+                placeholder="${regra.em_ferias ? 'Informe o substituto (ex.: Dr. Antonio)' : 'Marque Férias para alterar'}"
+                ${regra.em_ferias ? '' : 'disabled'}
+              >
+            </td>
+            <td>
+              <div class="trt-preview ${feriasAtiva || avisoFaltaSub ? 'ferias' : ''}">
+                ${avisoFaltaSub ? 'Informe o procurador substituto para aplicar o texto de férias.' : escapeHtml(previa)}
+              </div>
+            </td>
+            <td>
+              <button type="button" class="btn-secondary trt-btn-del" data-ridx="${rIdx}" style="min-height:30px;padding:4px 9px;font-size:12px;" ${state.trtRegras.length <= 1 ? 'disabled' : ''}>Remover</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const aoAlterarRegra = () => {
+        recalcularLinhasPorAba();
+        renderTrtFiltros();
+        renderTable();
+      };
+
+      tbody.querySelectorAll('.trt-inp-inicio').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.ridx);
+          state.trtRegras[i].inicio = Number(e.target.value || 0);
+          aoAlterarRegra();
+        });
+      });
+      tbody.querySelectorAll('.trt-inp-fim').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.ridx);
+          state.trtRegras[i].fim = Number(e.target.value || 0);
+          aoAlterarRegra();
+        });
+      });
+      tbody.querySelectorAll('.trt-inp-proc').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.ridx);
+          state.trtRegras[i].procurador = e.target.value;
+          const prevEl = e.target.closest('tr').querySelector('.trt-preview');
+          if (prevEl) prevEl.textContent = montarDespachoTrtRegra(state.trtRegras[i]);
+          aoAlterarRegra();
+        });
+      });
+      tbody.querySelectorAll('.trt-chk-ferias').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const i = Number(e.target.dataset.ridx);
+          state.trtRegras[i].em_ferias = e.target.checked;
+          renderTrtRegras();
+          aoAlterarRegra();
+        });
+      });
+      tbody.querySelectorAll('.trt-inp-sub').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.ridx);
+          state.trtRegras[i].substituto = e.target.value;
+          const prevEl = e.target.closest('tr').querySelector('.trt-preview');
+          const r = state.trtRegras[i];
+          if (prevEl) {
+            const falta = r.em_ferias && !(r.substituto || '').trim();
+            prevEl.textContent = falta
+              ? 'Informe o procurador substituto para aplicar o texto de férias.'
+              : montarDespachoTrtRegra(r);
+          }
+          aoAlterarRegra();
+        });
+      });
+      tbody.querySelectorAll('.trt-btn-del').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const i = Number(e.currentTarget.dataset.ridx);
+          if (state.trtRegras.length <= 1) return;
+          state.trtRegras.splice(i, 1);
+          if (state.trtFiltro !== 'todos' && state.trtFiltro !== 'fora_faixa' && !state.trtRegras.some(r => r.id === state.trtFiltro)) {
+            state.trtFiltro = 'todos';
+          }
+          renderTrtRegras();
+          aoAlterarRegra();
+        });
+      });
+    }
+
+    function renderTrtFiltros() {
+      const bar = document.getElementById('trtFiltrosBar');
+      if (state.activeTab !== 'trt') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      const todosTrt = state.rows.filter(r => r.eh_trt);
+      const foraCount = todosTrt.filter(r => !r.trt_regra_id).length;
+
+      const pills = [
+        { id: 'todos', label: `Todos TRT (${todosTrt.length})` },
+        ...state.trtRegras.map(regra => {
+          const cnt = todosTrt.filter(r => r.trt_regra_id === regra.id).length;
+          const nome = (regra.em_ferias && regra.substituto)
+            ? `${regra.substituto} [Férias ${regra.procurador}]`
+            : regra.procurador;
+          return { id: regra.id, label: `${regra.inicio} a ${regra.fim} — ${nome} (${cnt})` };
+        }),
+      ];
+      if (foraCount > 0) {
+        pills.push({ id: 'fora_faixa', label: `Fora das faixas (${foraCount})` });
+      }
+
+      bar.innerHTML = pills.map(p => `
+        <button type="button" class="trt-pill ${state.trtFiltro === p.id ? 'active' : ''}" data-filtro="${escapeHtml(p.id)}">
+          ${escapeHtml(p.label)}
+        </button>
+      `).join('');
+
+      bar.querySelectorAll('.trt-pill').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          state.trtFiltro = e.currentTarget.dataset.filtro;
+          renderTrtFiltros();
+          renderTable();
+        });
+      });
+    }
+
+    function alternarAba(aba) {
+      state.activeTab = aba === 'trt' ? 'trt' : 'geral';
+      const ehTrt = state.activeTab === 'trt';
+
+      document.getElementById('tabRotina').classList.toggle('active', !ehTrt);
+      document.getElementById('tabTrt').classList.toggle('active', ehTrt);
+      document.getElementById('trtRegrasSection').classList.toggle('hidden', !ehTrt);
+
+      document.getElementById('moduleBarTitle').textContent = ehTrt
+        ? 'JUDICIAL - MÓDULO TRT (DISTRIBUIÇÃO POR FINAL DO PROCESSO)'
+        : 'JUDICIAL - ATUALIZAÇÃO DE ANDAMENTOS (DOCUMENTOS PDF)';
+      document.getElementById('statTotalLabel').textContent = ehTrt ? 'Arquivos TRT' : 'Arquivos PDF';
+      document.getElementById('tableHeaderTitle').textContent = ehTrt
+        ? 'RELAÇÃO DE PROCESSOS TRT NA PASTA SELECIONADA'
+        : 'RELAÇÃO DE ARQUIVOS EM Documentos_PDF';
+
+      recalcularLinhasPorAba();
+      if (ehTrt) {
+        renderTrtRegras();
+      }
+      renderTrtFiltros();
+      renderTable();
+    }
+
+    const STATUS_LABEL = {
+      aguardando: 'Aguardando',
+      encontrado: 'Localizado',
+      atualizado: 'Atualizado',
+      ja_atualizado: 'Já atualizado hoje',
+      nao_encontrado: 'Não consta no sistema',
+      multiplos: 'Múltiplos juízos',
+      erro: 'Erro',
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showBanner(message, type = 'info') {
+      const el = document.getElementById('statusBanner');
+      el.className = 'alert-banner' + (type === 'info' ? '' : ' ' + type);
+      el.textContent = message;
+      el.classList.remove('hidden');
+    }
+
+    function setBusy(isBusy) {
+      state.busy = isBusy;
+      for (const id of ['btnRecarregar', 'btnRecarregarTab', 'btnVerificar', 'btnAtualizar', 'btnExportarCsv']) {
+        document.getElementById(id).disabled = isBusy;
+      }
+      document.getElementById('btnAtualizar').textContent = isBusy ? 'Processando...' : 'Atualizar andamentos';
+    }
+
+    function updateStats() {
+      const visible = getVisibleRowEntries().map(e => e.row);
+      const total = visible.length;
+      const atualizados = visible.filter(r => r.status === 'atualizado').length;
+      const naoEncontrados = visible.filter(r => r.status === 'nao_encontrado').length;
+      const erros = visible.filter(r => ['erro', 'multiplos', 'ja_atualizado'].includes(r.status)).length;
+      const selecionados = visible.filter(r => r.selected).length;
+
+      document.getElementById('statTotal').textContent = String(total);
+      document.getElementById('statAtualizados').textContent = String(atualizados);
+      document.getElementById('statNaoEncontrados').textContent = String(naoEncontrados);
+      document.getElementById('statErros').textContent = String(erros);
+      document.getElementById('selectionCounter').textContent = `${selecionados} selecionado(s)`;
+
+      const chkTodos = document.getElementById('chkTodos');
+      chkTodos.checked = total > 0 && selecionados === total;
+      chkTodos.indeterminate = selecionados > 0 && selecionados < total;
+    }
+
+    function renderUltimaAtualizacao(row, idx) {
+      if (row.status === 'nao_encontrado') {
+        return `
+          <div class="update-box err">
+            <div class="update-date">${escapeHtml(STATUS_LABEL[row.status])}</div>
+            <div>${escapeHtml(row.mensagem || 'Processo não consta no sistema SECAD.')}</div>
+            <button type="button" class="btn-create-proc" data-idx="${idx}">Criar processo</button>
+          </div>
+        `;
+      }
+
+      if (row.status === 'erro') {
+        return `
+          <div class="update-box err">
+            <div class="update-date">${escapeHtml(STATUS_LABEL[row.status])}</div>
+            <div>${escapeHtml(row.mensagem || 'Erro não detalhado.')}</div>
+          </div>
+        `;
+      }
+
+      if (row.status === 'multiplos') {
+        return `
+          <div class="update-box warn">
+            <div class="update-date">Seleção necessária</div>
+            <div>${escapeHtml(row.mensagem)}</div>
+          </div>
+        `;
+      }
+
+      if (row.ultima_atualizacao) {
+        const u = row.ultima_atualizacao;
+        const boxClass = row.status === 'atualizado'
+          ? 'ok'
+          : row.status === 'ja_atualizado'
+            ? 'warn'
+            : '';
+        const resp = u.responsavel ? `<div class="meta-line">Responsável: ${escapeHtml(u.responsavel)}${u.id ? ' · ID ' + escapeHtml(u.id) : ''}</div>` : '';
+        const extraMsg = row.mensagem ? `<div class="meta-line">${escapeHtml(row.mensagem)}</div>` : '';
+        const dadosIncompletos = row.processo && (!row.processo.autor || !row.processo.setor || !row.processo.responsavel);
+        const btnCompletarDados = dadosIncompletos
+          ? `<button type="button" class="btn-secondary btn-dados-gerais" data-idx="${idx}" style="margin-top:8px;min-height:30px;padding:5px 10px;font-size:12px;">Completar Dados Gerais</button>`
+          : '';
+        return `
+          <div class="update-box ${boxClass}">
+            <div class="update-date">Data: ${escapeHtml(u.data || '-')}</div>
+            <div>${escapeHtml(u.descricao || '-')}</div>
+            ${resp}
+            ${extraMsg}
+            ${btnCompletarDados}
+          </div>
+        `;
+      }
+
+      if (row.mensagem) {
+        return `<div class="update-box">${escapeHtml(row.mensagem)}</div>`;
+      }
+
+      return `<span class="meta-line">Ainda não consultado no SECAD.</span>`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tbodyArquivos');
+      const visibleEntries = getVisibleRowEntries();
+
+      if (!visibleEntries.length) {
+        const msgVazia = state.activeTab === 'trt'
+          ? `Nenhum arquivo <strong>TRT</strong> encontrado em <strong>${escapeHtml(state.pasta)}</strong> para o filtro atual. Troque a <strong>Pasta de leitura</strong> acima ou coloque os PDFs TRT na pasta.`
+          : `Nenhum arquivo PDF encontrado em <strong>${escapeHtml(state.pasta)}</strong>. Selecione outra subpasta acima ou coloque os PDFs na pasta e clique em <strong>Recarregar pasta</strong>.`;
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">${msgVazia}</td>
+          </tr>
+        `;
+        updateStats();
+        return;
+      }
+
+      tbody.innerHTML = visibleEntries.map(({ row, idx }) => {
+        const procMeta = row.processo
+          ? `<div class="meta-line">${escapeHtml(row.processo.juizo || '')}${row.processo.autor ? ' · ' + escapeHtml(row.processo.autor) : ''}</div>` +
+          (row.processo.responsavel ? `<div class="meta-line">Responsável SECAD: ${escapeHtml(row.processo.responsavel)}</div>` : '')
+          : (row.numero_original && row.numero_original !== row.numero
+            ? `<div class="meta-line">No arquivo: ${escapeHtml(row.numero_original)}</div>`
+            : '');
+
+        let trtTag = '';
+        if (state.activeTab === 'trt' && row.eh_trt) {
+          const seg = row.trt_segmento || (row.trt_final_str ? `Final ${row.trt_final_str}` : '');
+          if (row.trt_regra_id) {
+            const extraFerias = row.trt_em_ferias ? ` · Férias ${row.trt_titular}` : '';
+            trtTag = `<span class="trt-tag ${row.trt_em_ferias ? 'ferias' : ''}">${escapeHtml(seg)} · Faixa ${escapeHtml(row.trt_faixa_label)}${escapeHtml(extraFerias)}</span>`;
+          } else {
+            trtTag = `<span class="trt-tag fora">${escapeHtml(seg || 'Sem final TRT')} · Fora das faixas</span>`;
+          }
+        }
+
+        let destMeta = '';
+        if (state.activeTab === 'trt' && row.eh_trt) {
+          if (row.trt_regra_id) {
+            destMeta = row.trt_em_ferias
+              ? `<div class="meta-line">Substituto (férias ${escapeHtml(row.trt_titular)}): <strong>${escapeHtml(row.trt_procurador_efetivo)}</strong></div>`
+              : `<div class="meta-line">Procurador TRT (final ${escapeHtml(row.trt_final_str)}): <strong>${escapeHtml(row.trt_procurador_efetivo)}</strong></div>`;
+          } else if (row.processo && row.processo.responsavel) {
+            destMeta = `<div class="meta-line">Final fora das faixas — usando Responsável SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`;
+          } else {
+            destMeta = `<div class="meta-line">Final fora das faixas — usará o <strong>Responsável</strong> do SECAD ou edição manual.</div>`;
+          }
+        } else {
+          destMeta = row.tem_procurador_no_nome
+            ? `<div class="meta-line">Procurador no arquivo: <strong>${escapeHtml(row.destinatario)}</strong></div>`
+            : (row.processo && row.processo.responsavel
+              ? `<div class="meta-line">Sem procurador no arquivo — usando Responsável do SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`
+              : `<div class="meta-line">Sem procurador no arquivo — usará o campo <strong>Responsável</strong> do SECAD.</div>`);
+        }
+
+        const instancePicker = row.opcoes_instancia && row.opcoes_instancia.length > 1
+          ? `
+            <select class="instance-select" data-idx="${idx}" aria-label="Selecionar juízo para ${escapeHtml(row.arquivo)}">
+              <option value="">-- Selecione o juízo --</option>
+              ${row.opcoes_instancia.map(op => `
+                <option value="${escapeHtml(op.codigo_instancia)}" ${row.codigo_instancia === op.codigo_instancia ? 'selected' : ''}>
+                  ${escapeHtml(op.juizo)} · ${escapeHtml(op.autor)} (${escapeHtml(op.codigo_instancia)})
+                </option>
+              `).join('')}
+            </select>
+          `
+          : '';
+
+        const statusClass = 'badge-' + (row.status || 'aguardando');
+        const statusText = STATUS_LABEL[row.status] || row.status || 'Aguardando';
+
+        return `
+          <tr>
+            <td class="col-check">
+              <input type="checkbox" class="row-check" data-idx="${idx}" ${row.selected ? 'checked' : ''} aria-label="Selecionar ${escapeHtml(row.arquivo)}">
+            </td>
+            <td>
+              <div class="pdf-name">${escapeHtml(row.arquivo)}</div>
+              ${destMeta}
+            </td>
+            <td>
+              <div class="proc-num">${row.numero ? escapeHtml(row.numero) : '<span style="color:#9b2226">Não identificado</span>'}</div>
+              ${trtTag}
+              ${procMeta}
+              ${instancePicker}
+            </td>
+            <td>
+              <textarea class="despacho-input" data-idx="${idx}" maxlength="255" aria-label="Despacho para ${escapeHtml(row.arquivo)}">${escapeHtml(row.despacho)}</textarea>
+            </td>
+            <td>
+              <span class="badge ${statusClass}">${escapeHtml(statusText)}</span>
+            </td>
+            <td>
+              ${renderUltimaAtualizacao(row, idx)}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.btn-create-proc').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          abrirModalCriarProcesso(idx, 'criar');
+        });
+      });
+
+      tbody.querySelectorAll('.btn-dados-gerais').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const idx = Number(e.currentTarget.dataset.idx);
+          abrirModalCriarProcesso(idx, 'dados_gerais');
+        });
+      });
+
+      tbody.querySelectorAll('.row-check').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          state.rows[idx].selected = e.target.checked;
+          updateStats();
+        });
+      });
+
+      tbody.querySelectorAll('.despacho-input').forEach(el => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          state.rows[idx].despacho = e.target.value;
+          state.rows[idx].editado_manualmente = true;
+        });
+      });
+
+      tbody.querySelectorAll('.instance-select').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const codigo = e.target.value;
+          state.rows[idx].codigo_instancia = codigo;
+          const escolhido = (state.rows[idx].opcoes_instancia || []).find(o => o.codigo_instancia === codigo);
+          if (escolhido) {
+            state.rows[idx].processo = escolhido;
+            state.rows[idx].status = 'aguardando';
+            state.rows[idx].mensagem = `Juízo selecionado: ${escolhido.juizo}. Clique em Atualizar andamentos.`;
+            renderTable();
+          }
+        });
+      });
+
+      updateStats();
+    }
+
+    function atualizarSelectSubpastas(subpastas, selecionada) {
+      const sel = document.getElementById('selectSubpasta');
+      state.subpastas = subpastas || [];
+      sel.innerHTML = state.subpastas.map(s => `
+        <option value="${escapeHtml(s.valor)}" ${s.valor === selecionada ? 'selected' : ''}>
+          ${escapeHtml(s.label)} (${s.qtd_pdfs} PDF${s.qtd_pdfs === 1 ? '' : 's'})
+        </option>
+      `).join('');
+    }
+
+    async function carregarTrtRegras() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/trt-regras');
+        const data = await res.json();
+        if (res.ok && data.ok && Array.isArray(data.regras)) {
+          state.trtRegras = data.regras;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function salvarTrtRegrasServidor() {
+      setBusy(true);
+      try {
+        const res = await fetch('/api/trt-regras', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ regras: state.trtRegras }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível salvar as regras TRT.');
+        }
+        state.trtRegras = data.regras || state.trtRegras;
+        recalcularLinhasPorAba();
+        renderTrtRegras();
+        renderTrtFiltros();
+        renderTable();
+        showBanner(data.mensagem || 'Regras do módulo TRT salvas com sucesso.', 'success');
+      } catch (err) {
+        showBanner(`Erro ao salvar regras TRT: ${err.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function restaurarTrtRegrasServidor() {
+      setBusy(true);
+      try {
+        const res = await fetch('/api/trt-regras/restaurar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível restaurar as regras TRT.');
+        }
+        state.trtRegras = data.regras || state.trtRegras;
+        state.trtFiltro = 'todos';
+        recalcularLinhasPorAba();
+        renderTrtRegras();
+        renderTrtFiltros();
+        renderTable();
+        showBanner(data.mensagem || 'Regras padrão do TRT restauradas.', 'info');
+      } catch (err) {
+        showBanner(`Erro ao restaurar regras TRT: ${err.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function carregarArquivos(subpastaExplicita = null) {
+      if (window.location.protocol === 'file:') {
+        showBanner(
+          'Este painel foi aberto diretamente como arquivo local (file://). Para ler a pasta Documentos_PDF e atualizar o SECAD, execute iniciar_painel.bat ou "python secad_painel.py".',
+          'error'
+        );
+        document.getElementById('tbodyArquivos').innerHTML = `
+          <tr><td colspan="6" class="empty-state">Inicie o servidor local com <strong>iniciar_painel.bat</strong> ou <strong>python secad_painel.py</strong>.</td></tr>
+        `;
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const url = subpastaExplicita !== null
+          ? `/api/arquivos?subpasta=${encodeURIComponent(subpastaExplicita)}`
+          : '/api/arquivos';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Erro ao listar pasta Documentos_PDF.');
+        }
+
+        state.pasta = data.pasta || 'Documentos_PDF';
+        state.subpasta = data.subpasta || '';
+        document.getElementById('folderPath').textContent = state.pasta;
+        atualizarSelectSubpastas(data.subpastas || [], state.subpasta);
+
+        state.rows = (data.arquivos || []).map(arq => ({
+          selected: Boolean(arq.numero),
+          arquivo: arq.arquivo,
+          numero_original: arq.numero_original || '',
+          numero: arq.numero || '',
+          destinatario: arq.destinatario || '',
+          tem_procurador_no_nome: Boolean(arq.tem_procurador_no_nome),
+          editado_manualmente: false,
+          despacho_padrao_arquivo: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
+          despacho: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
+          eh_trt: Boolean(arq.eh_trt),
+          trt_final: arq.trt_final ?? null,
+          trt_final_str: arq.trt_final_str || '',
+          trt_segmento: arq.trt_segmento || '',
+          trt_regra_id: '',
+          trt_faixa_label: '',
+          trt_em_ferias: false,
+          trt_titular: '',
+          trt_procurador_efetivo: '',
+          trt_despacho: '',
+          codigo_instancia: '',
+          status: arq.numero ? 'aguardando' : 'erro',
+          mensagem: arq.numero ? '' : 'Número de processo não identificado no nome do arquivo.',
+          processo: null,
+          ultima_atualizacao: null,
+          opcoes_instancia: [],
+        }));
+
+        recalcularLinhasPorAba();
+        if (state.activeTab === 'trt') {
+          renderTrtRegras();
+        }
+        renderTrtFiltros();
+        renderTable();
+
+        const qtdTrt = state.rows.filter(r => r.eh_trt).length;
+        const pastaLabel = state.subpasta ? `Documentos_PDF/${state.subpasta}` : 'Documentos_PDF';
+        showBanner(`${state.rows.length} arquivo(s) PDF carregado(s) de ${pastaLabel} (${qtdTrt} do TRT).`, 'info');
+      } catch (err) {
+        showBanner(`Erro ao ler pasta Documentos_PDF: ${err.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function executarAcao(endpoint, descricaoAcao) {
+      const selecionados = getVisibleRowEntries().map(e => e.row).filter(r => r.selected);
+      if (!selecionados.length) {
+        showBanner('Selecione ao menos um arquivo PDF na tabela.', 'warning');
+        return;
+      }
+
+      const dataInput = document.getElementById('inputData').value.trim();
+      if (dataInput && !/^\d{2}\/\d{2}\/\d{4}$/.test(dataInput)) {
+        showBanner('Informe a data no formato DD/MM/AAAA ou deixe o campo em branco.', 'warning');
+        document.getElementById('inputData').focus();
+        return;
+      }
+
+      setBusy(true);
+      showBanner(`${descricaoAcao} para ${selecionados.length} arquivo(s) no SECAD...`, 'info');
+
+      try {
+        const ehTrtTab = state.activeTab === 'trt';
+        const payload = {
+          data: dataInput,
+          evitar_duplicidade: document.getElementById('chkEvitarDuplicidade').checked,
+          trt_regras: ehTrtTab ? state.trtRegras : null,
+          itens: selecionados.map(r => {
+            const usarRespSecad = ehTrtTab
+              ? (!r.trt_regra_id && !r.editado_manualmente)
+              : (!r.tem_procurador_no_nome && !r.editado_manualmente);
+            return {
+              arquivo: r.arquivo,
+              numero: r.numero,
+              despacho: r.despacho,
+              usar_responsavel_secad: usarRespSecad,
+              codigo_instancia: r.codigo_instancia || '',
+              autor: r.processo ? r.processo.autor : '',
+              juizo: r.processo ? r.processo.juizo : '',
+              setor: r.processo ? r.processo.setor : '',
+              responsavel: r.processo ? r.processo.responsavel : '',
+              findo: r.processo ? r.processo.findo : '',
+            };
+          }),
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Falha na comunicação com o servidor local.');
+        }
+
+        const porArquivo = new Map((data.resultados || []).map(r => [r.arquivo, r]));
+        state.rows = state.rows.map(row => {
+          const ret = porArquivo.get(row.arquivo);
+          if (!ret) return row;
+          return {
+            ...row,
+            despacho: ret.despacho || row.despacho,
+            status: ret.status,
+            mensagem: ret.mensagem || '',
+            processo: ret.processo || row.processo,
+            ultima_atualizacao: ret.ultima_atualizacao || null,
+            opcoes_instancia: ret.opcoes_instancia || [],
+          };
+        });
+
+        renderTable();
+
+        const qtdAtualizados = (data.resultados || []).filter(r => r.status === 'atualizado').length;
+        const qtdNaoEnc = (data.resultados || []).filter(r => r.status === 'nao_encontrado').length;
+        const qtdErros = (data.resultados || []).filter(r => r.status === 'erro').length;
+        const qtdJa = (data.resultados || []).filter(r => r.status === 'ja_atualizado').length;
+
+        if (endpoint === '/api/atualizar') {
+          const resumo = `Execução concluída: ${qtdAtualizados} atualizado(s), ${qtdJa} já atualizado(s) hoje, ${qtdNaoEnc} não encontrado(s), ${qtdErros} erro(s).`;
+          showBanner(resumo, qtdErros > 0 || qtdNaoEnc > 0 ? 'warning' : 'success');
+        } else {
+          const qtdEnc = (data.resultados || []).filter(r => r.status === 'encontrado').length;
+          showBanner(`Verificação concluída: ${qtdEnc} localizado(s), ${qtdNaoEnc} não consta(m) no sistema, ${qtdErros} erro(s).`, 'info');
+        }
+      } catch (err) {
+        showBanner(`Erro na execução: ${err.message}`, 'error');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function exportarCsv() {
+      if (!state.rows.length) {
+        showBanner('Não há linhas para exportar.', 'warning');
+        return;
+      }
+
+      const cabecalho = [
+        'Arquivo PDF',
+        'Processo',
+        'Juízo',
+        'Autor',
+        'Status',
+        'Despacho Configurado',
+        'Última Atualização Data',
+        'Última Atualização Despacho',
+        'Responsável',
+        'Mensagem',
+      ];
+
+      const escCsv = (val) => '"' + String(val ?? '').replace(/"/g, '""') + '"';
+      const linhas = [cabecalho.map(escCsv).join(';')];
+
+      for (const r of state.rows) {
+        linhas.push([
+          r.arquivo,
+          r.numero,
+          r.processo ? r.processo.juizo : '',
+          r.processo ? r.processo.autor : '',
+          STATUS_LABEL[r.status] || r.status,
+          r.despacho,
+          r.ultima_atualizacao ? r.ultima_atualizacao.data : '',
+          r.ultima_atualizacao ? r.ultima_atualizacao.descricao : '',
+          r.ultima_atualizacao ? r.ultima_atualizacao.responsavel : '',
+          r.mensagem,
+        ].map(escCsv).join(';'));
+      }
+
+      const blob = new Blob(['\uFEFF' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const hoje = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `secad_andamentos_pdf_${hoje}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Máscara simples DD/MM/AAAA no campo de data
+    document.getElementById('inputData').addEventListener('input', (e) => {
+      const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      let out = digits;
+      if (digits.length > 4) {
+        out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      }
+      e.target.value = out;
+    });
+
+    document.getElementById('chkTodos').addEventListener('change', (e) => {
+      const checked = e.target.checked;
+      state.rows.forEach(r => { r.selected = checked; });
+      renderTable();
+    });
+
+    function dataHojeBR() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function aplicarMascaraData(el) {
+      const digits = el.value.replace(/\D/g, '').slice(0, 8);
+      if (digits.length > 4) {
+        el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      } else {
+        el.value = digits;
+      }
+    }
+
+    function popularSelect(selectEl, opcoes, placeholder, valorPreservar = '0') {
+      selectEl.innerHTML = `<option value="0">${escapeHtml(placeholder)}</option>` +
+        (opcoes || []).map(op =>
+          `<option value="${escapeHtml(op.value)}">${escapeHtml(op.label)}</option>`
+        ).join('');
+      if (valorPreservar && valorPreservar !== '0') {
+        selectEl.value = valorPreservar;
+      }
+    }
+
+    function filtrarResponsaveis(termo) {
+      if (!state.opcoesInclusao) return;
+      const selectEl = document.getElementById('incResponsavel');
+      const atual = selectEl.value;
+      const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const q = norm(termo).trim();
+      const lista = q
+        ? (state.opcoesInclusao.responsaveis || []).filter(op => norm(op.label).includes(q))
+        : (state.opcoesInclusao.responsaveis || []);
+      popularSelect(selectEl, lista, '---- Selecione ----', atual);
+      if (q && lista.length === 1) {
+        selectEl.value = lista[0].value;
+      }
+    }
+
+    async function garantirOpcoesInclusao() {
+      if (state.opcoesInclusao) return state.opcoesInclusao;
+      const res = await fetch('/api/opcoes-inclusao');
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.erro || 'Não foi possível carregar opções de cadastro do SECAD.');
+      }
+      state.opcoesInclusao = data;
+      popularSelect(document.getElementById('incNumJuizo'), data.num_juizos, '-- Selecione --');
+      popularSelect(document.getElementById('incJuizo'), data.juizos, '--- Selecione ---');
+      popularSelect(document.getElementById('incComarca'), data.comarcas, '--- Selecione ---');
+      popularSelect(document.getElementById('incSetor'), data.setores, '---- Selecione ----');
+      popularSelect(document.getElementById('incResponsavel'), data.responsaveis, '---- Selecione ----');
+      return data;
+    }
+
+    function mostrarErroModal(msg) {
+      const el = document.getElementById('modalAlerta');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function mostrarSucessoModal(msg) {
+      const el = document.getElementById('modalSucesso');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function configurarEtapaModal(mode, row, mensagemSucesso = '') {
+      state.modalMode = mode;
+      const ehEtapa1 = mode === 'incluir_etapa1';
+      const ehEtapa2ComAndamento = mode === 'dados_e_andamento';
+      const ehSoDadosGerais = mode === 'dados_gerais';
+
+      mostrarErroModal('');
+      mostrarSucessoModal(mensagemSucesso);
+
+      document.getElementById('secIdentificacao').classList.toggle('hidden', !ehEtapa1);
+      document.getElementById('secDadosGerais').classList.toggle('hidden', ehEtapa1);
+      document.getElementById('secAndamentoModal').classList.toggle('hidden', !ehEtapa2ComAndamento);
+
+      document.getElementById('incNumero').required = ehEtapa1;
+      document.getElementById('incNumJuizo').required = ehEtapa1;
+      document.getElementById('incJuizo').required = ehEtapa1;
+      document.getElementById('incComarca').required = ehEtapa1;
+
+      document.getElementById('incAutor').required = !ehEtapa1;
+      document.getElementById('incSetor').required = !ehEtapa1;
+      document.getElementById('incResponsavel').required = !ehEtapa1;
+      document.getElementById('incDataEntrada').required = !ehEtapa1;
+      document.getElementById('incDespacho').required = ehEtapa2ComAndamento;
+
+      const titulo = document.getElementById('modalCriarTitulo');
+      const btn = document.getElementById('btnConfirmarIncluir');
+      if (ehEtapa1) {
+        titulo.textContent = 'JUDICIAL - ETAPA 1: INCLUIR PROCESSO';
+        btn.textContent = '1. Incluir processo';
+      } else if (ehEtapa2ComAndamento) {
+        titulo.textContent = `JUDICIAL - ETAPA 2: DADOS GERAIS (${row.numero})`;
+        btn.textContent = '2. Salvar Dados Gerais e Registrar Andamento';
+      } else if (ehSoDadosGerais) {
+        titulo.textContent = `DADOS GERAIS - ${row.numero}`;
+        btn.textContent = 'Salvar Dados Gerais';
+      }
+    }
+
+    async function abrirModalCriarProcesso(idx, mode = 'criar') {
+      const row = state.rows[idx];
+      if (!row) return;
+
+      state.modalRowIdx = idx;
+      const modoInicial = mode === 'dados_gerais' ? 'dados_gerais' : 'incluir_etapa1';
+
+      document.getElementById('modalArquivoNome').textContent = row.arquivo;
+      document.getElementById('incNumero').value = (row.numero || '').replace(/\D+/g, '');
+      document.getElementById('incAutor').value = (row.processo && row.processo.autor) || '';
+      document.getElementById('incReu').value = 'UERJ';
+      document.getElementById('incDataEntrada').value = dataHojeBR();
+      document.getElementById('incFiltroResp').value = '';
+      document.getElementById('incDespacho').value = row.despacho || '';
+
+      configurarEtapaModal(modoInicial, row);
+
+      const btnIncluir = document.getElementById('btnConfirmarIncluir');
+      const dialog = document.getElementById('modalCriarProcesso');
+      dialog.showModal();
+
+      btnIncluir.disabled = true;
+      try {
+        const op = await garantirOpcoesInclusao();
+        document.getElementById('incNumJuizo').value = '0';
+        document.getElementById('incJuizo').value = '0';
+        document.getElementById('incComarca').value = '0';
+        document.getElementById('incSetor').value = '0';
+        filtrarResponsaveis('');
+        document.getElementById('incResponsavel').value = '0';
+
+        // Sugere automaticamente o Setor caso o nome do PDF mencione PG-03 / PG03 / PG-UERJ-03
+        const mPg = row.arquivo.match(/\bPG-?(?:UERJ-)?(\d{2})\b/i);
+        if (mPg && op.setores) {
+          const alvo = `PG-UERJ-${mPg[1]}`.toUpperCase();
+          const matchSetor = op.setores.find(s => s.label.toUpperCase() === alvo);
+          if (matchSetor) {
+            document.getElementById('incSetor').value = matchSetor.value;
+          }
+        }
+
+        // Pré-filtra o Procurador Responsável se o PDF tiver Dr./Dra. no nome
+        if (row.tem_procurador_no_nome && row.destinatario) {
+          const nomeSemTitulo = row.destinatario.replace(/^Dr(?:a|ª|º)?\.?\s+/i, '').trim();
+          if (nomeSemTitulo) {
+            document.getElementById('incFiltroResp').value = nomeSemTitulo;
+            filtrarResponsaveis(nomeSemTitulo);
+          }
+        }
+      } catch (err) {
+        mostrarErroModal(err.message);
+      } finally {
+        btnIncluir.disabled = false;
+      }
+    }
+
+    async function submeterCriacaoProcesso(e) {
+      e.preventDefault();
+      mostrarErroModal('');
+
+      const idx = state.modalRowIdx;
+      const row = state.rows[idx];
+      if (!row) return;
+
+      const mode = state.modalMode;
+      const btnIncluir = document.getElementById('btnConfirmarIncluir');
+
+      // ETAPA 1: Apenas incluir o processo em BDProcessoInicialIncGrv.asp e avançar para Etapa 2
+      if (mode === 'incluir_etapa1') {
+        const numero = document.getElementById('incNumero').value.replace(/\D+/g, '');
+        const numJuizo = document.getElementById('incNumJuizo').value;
+        const juizo = document.getElementById('incJuizo').value;
+        const comarca = document.getElementById('incComarca').value;
+
+        if (!numero) {
+          mostrarErroModal('O número do processo não pode ser nulo.');
+          document.getElementById('incNumero').focus();
+          return;
+        }
+        if (!numJuizo || numJuizo === '0') {
+          mostrarErroModal('Selecione o Número Juízo.');
+          document.getElementById('incNumJuizo').focus();
+          return;
+        }
+        if (!juizo || juizo === '0') {
+          mostrarErroModal('Selecione o Juízo.');
+          document.getElementById('incJuizo').focus();
+          return;
+        }
+        if (!comarca || comarca === '0') {
+          mostrarErroModal('Selecione a Comarca.');
+          document.getElementById('incComarca').focus();
+          return;
+        }
+
+        btnIncluir.disabled = true;
+        btnIncluir.textContent = 'Incluindo processo...';
+        try {
+          const res = await fetch('/api/incluir-processo-inicial', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              arquivo: row.arquivo,
+              numero,
+              num_juizo: numJuizo,
+              juizo,
+              comarca,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.erro || 'Não foi possível incluir o processo no SECAD.');
+          }
+
+          state.rows[idx] = {
+            ...row,
+            numero: data.numero || numero,
+            codigo_instancia: data.processo ? data.processo.codigo_instancia : '',
+            processo: data.processo || null,
+            status: 'encontrado',
+            mensagem: data.mensagem || 'Processo incluído no SECAD.',
+            ultima_atualizacao: data.ultima_atualizacao || null,
+            opcoes_instancia: [],
+          };
+          renderTable();
+
+          if (data.data_servidor) {
+            document.getElementById('incDataEntrada').value = data.data_servidor;
+          }
+          configurarEtapaModal(
+            'dados_e_andamento',
+            state.rows[idx],
+            data.mensagem || 'Processo incluído! Agora preencha os Dados Gerais e salve.'
+          );
+          document.getElementById('incAutor').focus();
+        } catch (err) {
+          mostrarErroModal(err.message);
+          btnIncluir.textContent = '1. Incluir processo';
+        } finally {
+          btnIncluir.disabled = false;
+        }
+        return;
+      }
+
+      // ETAPA 2: Salvar Dados Gerais (BDProcessoAltDadosGeraisGrv.asp) e, se aplicável, registrar andamento
+      const registrarAndamento = mode === 'dados_e_andamento';
+      const autor = document.getElementById('incAutor').value.trim();
+      const reu = document.getElementById('incReu').value.trim();
+      const setor = document.getElementById('incSetor').value;
+      const responsavel = document.getElementById('incResponsavel').value;
+      const dataEntrada = document.getElementById('incDataEntrada').value.trim();
+      const despachoModal = document.getElementById('incDespacho').value.trim();
+      const dataInput = document.getElementById('inputData').value.trim();
+      const evitarDuplicidade = document.getElementById('chkEvitarDuplicidade').checked;
+
+      if (!autor) {
+        mostrarErroModal('O campo Autor não pode ficar em branco.');
+        document.getElementById('incAutor').focus();
+        return;
+      }
+      if (!setor || setor === '0') {
+        mostrarErroModal('O campo Setor não pode ficar em branco.');
+        document.getElementById('incSetor').focus();
+        return;
+      }
+      if (!responsavel || responsavel === '0') {
+        mostrarErroModal('O campo Procurador Responsável não pode ficar em branco.');
+        document.getElementById('incResponsavel').focus();
+        return;
+      }
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dataEntrada)) {
+        mostrarErroModal('Informe a data de Entrada na UERJ no formato DD/MM/AAAA.');
+        document.getElementById('incDataEntrada').focus();
+        return;
+      }
+      if (registrarAndamento && !despachoModal) {
+        mostrarErroModal('Informe o texto do andamento a registrar.');
+        document.getElementById('incDespacho').focus();
+        return;
+      }
+
+      const editouNoModal = registrarAndamento && despachoModal !== (row.despacho || '').trim();
+      btnIncluir.disabled = true;
+      btnIncluir.textContent = registrarAndamento
+        ? 'Salvando Dados Gerais e registrando andamento...'
+        : 'Salvando Dados Gerais...';
+
+      try {
+        const res = await fetch('/api/salvar-dados-gerais', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            arquivo: row.arquivo,
+            numero: row.numero,
+            codigo_instancia: row.processo ? row.processo.codigo_instancia : row.codigo_instancia,
+            autor,
+            reu,
+            setor,
+            responsavel,
+            data_entrada: dataEntrada,
+            registrar_andamento: registrarAndamento,
+            despacho: despachoModal,
+            data: dataInput,
+            evitar_duplicidade: evitarDuplicidade,
+            usar_responsavel_secad: !row.tem_procurador_no_nome && !row.editado_manualmente && !editouNoModal,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível salvar os Dados Gerais no SECAD.');
+        }
+
+        state.rows[idx] = {
+          ...row,
+          despacho: data.despacho || row.despacho,
+          editado_manualmente: row.editado_manualmente || editouNoModal,
+          codigo_instancia: data.processo ? data.processo.codigo_instancia : row.codigo_instancia,
+          processo: data.processo || row.processo,
+          status: registrarAndamento ? (data.status || 'atualizado') : (row.status || data.status),
+          mensagem: data.mensagem || 'Operação concluída com sucesso no SECAD.',
+          ultima_atualizacao: data.ultima_atualizacao || row.ultima_atualizacao,
+          opcoes_instancia: [],
+        };
+
+        renderTable();
+        document.getElementById('modalCriarProcesso').close();
+        const bannerType = data.status === 'erro' ? 'error' : 'success';
+        showBanner(data.mensagem || 'Operação concluída com sucesso no SECAD.', bannerType);
+      } catch (err) {
+        mostrarErroModal(err.message);
+      } finally {
+        btnIncluir.disabled = false;
+        btnIncluir.textContent = registrarAndamento
+          ? '2. Salvar Dados Gerais e Registrar Andamento'
+          : 'Salvar Dados Gerais';
+      }
+    }
+
+    document.getElementById('incNumero').addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/\D+/g, '');
+    });
+    document.getElementById('incDataEntrada').addEventListener('input', (e) => aplicarMascaraData(e.target));
+    document.getElementById('incFiltroResp').addEventListener('input', (e) => filtrarResponsaveis(e.target.value));
+
+    document.getElementById('formCriarProcesso').addEventListener('submit', submeterCriacaoProcesso);
+    document.getElementById('btnCancelarModal').addEventListener('click', () => {
+      document.getElementById('modalCriarProcesso').close();
+    });
+    document.getElementById('btnFecharModal').addEventListener('click', () => {
+      document.getElementById('modalCriarProcesso').close();
+    });
+
+    function atualizarResumoUsuario() {
+      const el = document.getElementById('userStatusLabel');
+      const ver = (state.config && state.config.versao) ? `v${state.config.versao}` : '';
+      if (ver) {
+        const footerVer = document.getElementById('appVersionFooter');
+        if (footerVer) footerVer.textContent = ver;
+      }
+      if (state.config && state.config.configurado) {
+        el.innerHTML = `Usuário: <strong>${escapeHtml(state.config.username)}</strong>${ver ? ` · <span>${escapeHtml(ver)}</span>` : ''}`;
+      } else {
+        el.innerHTML = `<strong style="color:#9b2226">Acesso não configurado</strong>${ver ? ` · <span>${escapeHtml(ver)}</span>` : ''}`;
+      }
+    }
+
+    function mostrarAlertaConfig(msg) {
+      const el = document.getElementById('configAlerta');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function mostrarSucessoConfig(msg) {
+      const el = document.getElementById('configSucesso');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function abrirModalConfig(primeiroAcesso = false) {
+      mostrarAlertaConfig('');
+      mostrarSucessoConfig('');
+
+      const cfg = state.config || {};
+      document.getElementById('modalConfigTitulo').textContent = primeiroAcesso
+        ? 'PRIMEIRO ACESSO — CONFIGURAR SECAD'
+        : 'DADOS DE ACESSO AO SECAD';
+      document.getElementById('cfgUsuario').value = cfg.username || '';
+      document.getElementById('cfgSenha').value = '';
+      document.getElementById('cfgSenha').required = !cfg.configurado;
+      document.getElementById('cfgSenha').placeholder = cfg.configurado
+        ? 'Deixe em branco para manter a senha atual'
+        : 'Digite sua senha do SECAD';
+      document.getElementById('cfgBaseUrl').value = cfg.base_url || 'http://secad.pguerj.uerj.br';
+      document.getElementById('cfgSenhaExclusao').value = '';
+      document.getElementById('cfgSenhaExclusao').placeholder = cfg.tem_senha_exclusao
+        ? 'Senha de exclusão já configurada (deixe em branco para manter)'
+        : 'Opcional — deixe em branco se não utilizar exclusões';
+
+      const fonteDesc = cfg.fonte === 'perfil_criptografado'
+        ? `Origem atual: perfil Windows criptografado (${cfg.caminho_config || ''})`
+        : cfg.fonte === 'env'
+          ? 'Origem atual: arquivo .env local'
+          : 'Nenhuma credencial configurada ainda.';
+      document.getElementById('configMetaInfo').textContent = fonteDesc;
+
+      document.getElementById('btnLimparConfig').classList.toggle('hidden', cfg.fonte !== 'perfil_criptografado');
+
+      const dialog = document.getElementById('modalConfig');
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+      document.getElementById('cfgUsuario').focus();
+    }
+
+    async function carregarConfig(abrirSeNaoConfigurado = false) {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/config');
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          state.config = data;
+          atualizarResumoUsuario();
+          if (abrirSeNaoConfigurado && !data.configurado) {
+            abrirModalConfig(true);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function salvarConfigModal(e) {
+      e.preventDefault();
+      mostrarAlertaConfig('');
+      mostrarSucessoConfig('');
+
+      const username = document.getElementById('cfgUsuario').value.trim();
+      const password = document.getElementById('cfgSenha').value;
+      const base_url = document.getElementById('cfgBaseUrl').value.trim();
+      const delete_password = document.getElementById('cfgSenhaExclusao').value;
+
+      if (!username) {
+        mostrarAlertaConfig('Informe o usuário do SECAD.');
+        document.getElementById('cfgUsuario').focus();
+        return;
+      }
+      if (!password && !state.config.configurado) {
+        mostrarAlertaConfig('Informe a senha do SECAD.');
+        document.getElementById('cfgSenha').focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnSalvarConfig');
+      btn.disabled = true;
+      btn.textContent = 'Validando no SECAD...';
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            password,
+            base_url,
+            delete_password,
+            manter_senha_atual: Boolean(state.config.configurado),
+            manter_senha_exclusao_atual: true,
+            testar_conexao: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível validar as credenciais no SECAD.');
+        }
+
+        state.config = data;
+        state.opcoesInclusao = null;
+        atualizarResumoUsuario();
+        document.getElementById('modalConfig').close();
+        showBanner(data.mensagem || `Acesso configurado para ${data.username}.`, 'success');
+      } catch (err) {
+        mostrarAlertaConfig(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Validar e salvar';
+      }
+    }
+
+    async function limparConfigModal() {
+      mostrarAlertaConfig('');
+      mostrarSucessoConfig('');
+      try {
+        const res = await fetch('/api/config/limpar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível limpar as credenciais.');
+        }
+        state.config = data;
+        state.opcoesInclusao = null;
+        atualizarResumoUsuario();
+        abrirModalConfig(!data.configurado);
+        mostrarSucessoConfig(data.mensagem || 'Credenciais salvas removidas.');
+      } catch (err) {
+        mostrarAlertaConfig(err.message);
+      }
+    }
+
+    async function encerrarPainel() {
+      if (!confirm('Deseja encerrar o painel local do SECAD?')) return;
+      try {
+        await fetch('/api/encerrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      } catch (_) { }
+      showBanner('Painel encerrado. Você pode fechar esta aba do navegador.', 'info');
+      setBusy(true);
+    }
+
+    document.getElementById('formConfig').addEventListener('submit', salvarConfigModal);
+    document.getElementById('btnDadosAcesso').addEventListener('click', () => abrirModalConfig(false));
+    document.getElementById('btnFecharConfig').addEventListener('click', () => document.getElementById('modalConfig').close());
+    document.getElementById('btnCancelarConfig').addEventListener('click', () => document.getElementById('modalConfig').close());
+    document.getElementById('btnLimparConfig').addEventListener('click', limparConfigModal);
+    document.getElementById('btnEncerrarApp').addEventListener('click', encerrarPainel);
+
+    document.getElementById('btnRecarregar').addEventListener('click', carregarArquivos);
+    document.getElementById('btnRecarregarTab').addEventListener('click', carregarArquivos);
+    document.getElementById('btnVerificar').addEventListener('click', () => {
+      if (!state.config.configurado) { abrirModalConfig(true); return; }
+      executarAcao('/api/verificar', 'Verificando processos');
+    });
+    document.getElementById('btnAtualizar').addEventListener('click', () => {
+      if (!state.config.configurado) { abrirModalConfig(true); return; }
+      executarAcao('/api/atualizar', 'Atualizando andamentos');
+    });
+    document.getElementById('btnExportarCsv').addEventListener('click', exportarCsv);
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockLabel').textContent = now.toLocaleString('pt-BR');
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    (async function inicializar() {
+      await carregarArquivos();
+      await carregarConfig(true);
+    })();
+  </script>
+</body>
+
+</html>

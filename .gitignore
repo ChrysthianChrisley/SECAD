@@ -1,0 +1,37 @@
+# Variáveis de ambiente com credenciais (nunca enviar ao GitHub)
+.env
+.env.*
+!.env.example
+
+# Documentos PDF locais (nunca enviar a pasta Documentos_PDF ao GitHub)
+Documentos_PDF/
+
+# Páginas HTML salvas manualmente do navegador (contêm dados locais/mapeamento)
+SECAD _ *.html
+SECAD _ *_files/
+Processos Judiciais.html
+Processos Judiciais_files/
+Judicial_criacao.html
+Judicial_criacao_files/
+
+# Relatórios gerados localmente
+secad_andamentos_pdf_*.csv
+
+# Arquivos temporários e de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs, caches e ambientes locais
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+
+# Artefatos de build do executável (PyInstaller)
+build/
+dist/
+*.spec
+
