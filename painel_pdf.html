@@ -967,6 +967,13 @@
   </div>
 
   <main>
+    <div id="updateAutoBanner" class="alert-banner warning hidden" role="status" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <span id="updateAutoMsg"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="btnAutoBaixarUpd" style="min-height:32px;padding:5px 12px;font-size:12px;">Baixar nova versão</button>
+        <button type="button" class="btn-secondary" id="btnAutoDetalhesUpd" style="min-height:32px;padding:5px 10px;font-size:12px;">Ver detalhes</button>
+      </div>
+    </div>
     <div id="statusBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
 
     <section id="trtRegrasSection" class="trt-card hidden" aria-label="Regras de distribuição TRT e férias">
@@ -2864,9 +2871,34 @@
     updateClock();
     setInterval(updateClock, 30000);
 
+    async function checarAtualizacaoSilenciosa() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('/api/atualizacao/verificar');
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.atualizacao_disponivel) return;
+        ultimaInfoAtualizacao = data;
+        document.getElementById('updateAutoMsg').textContent =
+          `Nova versão disponível no GitHub: v${data.versao_disponivel} (versão atual: v${data.versao_atual}).`;
+        document.getElementById('btnAutoBaixarUpd').classList.toggle('hidden', !data.asset_nome);
+        document.getElementById('updateAutoBanner').classList.remove('hidden');
+        document.getElementById('btnAtualizacoes').textContent = `ATUALIZAÇÕES (v${data.versao_disponivel})`;
+      } catch (_) {
+        // Silencioso caso esteja sem internet ou sem token configurado
+      }
+    }
+
+    document.getElementById('btnAutoDetalhesUpd').addEventListener('click', () => verificarAtualizacaoGithub(true));
+    document.getElementById('btnAutoBaixarUpd').addEventListener('click', async () => {
+      document.getElementById('modalAtualizacao').showModal();
+      await baixarAtualizacaoGithub();
+    });
+
     (async function inicializar() {
+      await carregarTrtRegras();
       await carregarArquivos();
       await carregarConfig(true);
+      checarAtualizacaoSilenciosa();
     })();
   </script>
 </body>
