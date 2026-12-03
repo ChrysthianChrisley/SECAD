@@ -1751,16 +1751,16 @@
               ? `<div class="meta-line">Substituto (férias ${escapeHtml(row.trt_titular)}): <strong>${escapeHtml(row.trt_procurador_efetivo)}</strong></div>`
               : `<div class="meta-line">Procurador TRT (final ${escapeHtml(row.trt_final_str)}): <strong>${escapeHtml(row.trt_procurador_efetivo)}</strong></div>`;
           } else if (row.processo && row.processo.responsavel) {
-            destMeta = `<div class="meta-line">Final fora das faixas — usando Responsável SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`;
+            destMeta = `<div class="meta-line">Final fora das faixas - usando Responsável SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`;
           } else {
-            destMeta = `<div class="meta-line">Final fora das faixas — usará o <strong>Responsável</strong> do SECAD ou edição manual.</div>`;
+            destMeta = `<div class="meta-line">Final fora das faixas - usará o <strong>Responsável</strong> do SECAD ou edição manual.</div>`;
           }
         } else {
           destMeta = row.tem_procurador_no_nome
             ? `<div class="meta-line">Procurador no arquivo: <strong>${escapeHtml(row.destinatario)}</strong></div>`
             : (row.processo && row.processo.responsavel
-              ? `<div class="meta-line">Sem procurador no arquivo — usando Responsável do SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`
-              : `<div class="meta-line">Sem procurador no arquivo — usará o campo <strong>Responsável</strong> do SECAD.</div>`);
+              ? `<div class="meta-line">Sem procurador no arquivo - usando Responsável do SECAD: <strong>${escapeHtml(row.processo.responsavel)}</strong></div>`
+              : `<div class="meta-line">Sem procurador no arquivo - usará o campo <strong>Responsável</strong> do SECAD.</div>`);
         }
 
         const instancePicker = row.opcoes_instancia && row.opcoes_instancia.length > 1
