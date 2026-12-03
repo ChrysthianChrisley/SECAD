@@ -957,6 +957,7 @@
     <button type="button" class="secad-tab-btn" id="btnRecarregarTab">RECARREGAR PASTA</button>
     <button type="button" class="secad-tab-btn" id="btnExportarCsv">EXPORTAR RELATÓRIO CSV</button>
     <button type="button" class="secad-tab-btn" id="btnDadosAcesso">DADOS DE ACESSO</button>
+    <button type="button" class="secad-tab-btn" id="btnAtualizacoes">ATUALIZAÇÕES</button>
     <button type="button" class="secad-tab-btn" id="btnEncerrarApp" style="margin-left:auto;">ENCERRAR PAINEL</button>
   </nav>
 
@@ -1030,6 +1031,14 @@
         </div>
 
         <div class="field-group">
+          <label for="selectTipoPadrao">Tipo padrão</label>
+          <select id="selectTipoPadrao" aria-label="Tipo padrão de expediente" style="min-width:145px;">
+            <option value="Publicação" selected>Publicação</option>
+            <option value="Intimação">Intimação</option>
+          </select>
+        </div>
+
+        <div class="field-group">
           <label for="inputData">Data do andamento (opcional)</label>
           <input type="text" id="inputData" placeholder="DD/MM/AAAA" maxlength="10"
             title="Deixe em branco para usar a data atual do servidor SECAD">
@@ -1085,6 +1094,25 @@
     <span>PGUERJ TI · Uso interno</span>
   </footer>
 
+  <dialog id="modalAtualizacao" class="secad-dialog" aria-labelledby="modalAtualizacaoTitulo">
+    <div class="dialog-header">
+      <h2 id="modalAtualizacaoTitulo">ATUALIZAÇÕES DO EXECUTÁVEL (GITHUB)</h2>
+      <button type="button" class="dialog-close" id="btnFecharAtualizacao">Fechar</button>
+    </div>
+    <div class="dialog-body">
+      <div id="updStatusBox" class="alert-banner" role="status">Clique em "Verificar agora" para consultar o GitHub.</div>
+      <div id="updDetalhes" class="meta-line"></div>
+      <pre id="updNotas" class="hidden" style="background:#f6f9fc;border:1px solid #dbe4ee;border-radius:6px;padding:10px;font-size:12px;white-space:pre-wrap;margin:0;"></pre>
+    </div>
+    <div class="dialog-footer" style="justify-content:space-between;flex-wrap:wrap;">
+      <button type="button" class="btn-secondary" id="btnVerificarUpdAgora">Verificar agora</button>
+      <div style="display:flex;gap:10px;margin-left:auto;">
+        <button type="button" class="btn-primary hidden" id="btnBaixarUpdAgora">Baixar nova versão (.exe)</button>
+        <button type="button" class="btn-secondary" id="btnCancelarUpd">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="modalConfig" class="secad-dialog" aria-labelledby="modalConfigTitulo">
     <form id="formConfig" method="dialog">
       <div class="dialog-header">
@@ -1121,6 +1149,12 @@
             <label for="cfgSenhaExclusao">Senha para exclusão de andamentos (opcional)</label>
             <input type="password" id="cfgSenhaExclusao"
               placeholder="Opcional — deixe em branco se não utilizar exclusões">
+          </div>
+
+          <div class="dialog-field full">
+            <label for="cfgGithubToken">Token GitHub para atualizações em repositório privado (opcional)</label>
+            <input type="password" id="cfgGithubToken"
+              placeholder="Fine-Grained PAT com permissão Contents: Read-only">
           </div>
         </div>
 
@@ -1301,21 +1335,34 @@
         : { artigo: 'ao', tituloNome: `Dr. ${limpo}` };
     }
 
-    function montarDespachoTrtRegra(regra) {
-      if (!regra) return 'Publicação encaminhada por e-mail.';
+    function montarDespachoTrtRegra(regra, tipoExpediente = 'Publicação') {
+      const prefixo = (String(tipoExpediente || 'Publicação').toLowerCase() === 'intimação' || String(tipoExpediente || '').toLowerCase() === 'intimacao')
+        ? 'Intimação'
+        : 'Publicação';
+      if (!regra) return `${prefixo} encaminhada por e-mail.`;
       const titular = (regra.procurador || '').trim();
       const substituto = (regra.substituto || '').trim();
       const emFerias = Boolean(regra.em_ferias) && Boolean(substituto);
       const alvo = emFerias ? substituto : titular;
       const { artigo, tituloNome } = formatarTratamentoProcuradorJS(alvo);
       const base = tituloNome
-        ? `Publicação encaminhada por e-mail ${artigo} ${tituloNome}.`
-        : 'Publicação encaminhada por e-mail.';
+        ? `${prefixo} encaminhada por e-mail ${artigo} ${tituloNome}.`
+        : `${prefixo} encaminhada por e-mail.`;
       if (emFerias && titular) {
         const titFmt = formatarTratamentoProcuradorJS(titular).tituloNome;
         return `${base} (Férias ${titFmt})`;
       }
       return base;
+    }
+
+    function aplicarPrefixoExpediente(texto, tipoExpediente) {
+      const prefixo = tipoExpediente === 'Intimação' ? 'Intimação' : 'Publicação';
+      const limpo = String(texto || '').trim();
+      if (!limpo) return `${prefixo} encaminhada por e-mail.`;
+      if (/^(Publica[cç][aã]o|Intima[cç][aã]o)\b/i.test(limpo)) {
+        return limpo.replace(/^(Publica[cç][aã]o|Intima[cç][aã]o)\b/i, prefixo);
+      }
+      return limpo;
     }
 
     function obterRegraTrtParaFinal(finalNum) {
@@ -1342,6 +1389,7 @@
 
     function recalcularLinhasPorAba() {
       state.rows.forEach(row => {
+        const tipo = row.tipo_expediente || 'Publicação';
         const regra = row.eh_trt ? obterRegraTrtParaFinal(row.trt_final) : null;
         row.trt_regra_id = regra ? regra.id : '';
         row.trt_faixa_label = regra ? `${regra.inicio} a ${regra.fim}` : '';
@@ -1350,13 +1398,13 @@
         row.trt_procurador_efetivo = regra
           ? (row.trt_em_ferias ? regra.substituto : regra.procurador)
           : '';
-        row.trt_despacho = regra ? montarDespachoTrtRegra(regra) : 'Publicação encaminhada por e-mail.';
+        row.trt_despacho = regra ? montarDespachoTrtRegra(regra, tipo) : `${tipo} encaminhada por e-mail.`;
 
         if (!row.editado_manualmente) {
           if (state.activeTab === 'trt' && row.eh_trt && regra) {
             row.despacho = row.trt_despacho;
           } else {
-            row.despacho = row.despacho_padrao_arquivo || 'Publicação encaminhada por e-mail.';
+            row.despacho = aplicarPrefixoExpediente(row.despacho_padrao_arquivo || 'Publicação encaminhada por e-mail.', tipo);
           }
         }
       });
@@ -1740,6 +1788,10 @@
               ${instancePicker}
             </td>
             <td>
+              <select class="row-tipo-select" data-idx="${idx}" aria-label="Tipo de expediente para ${escapeHtml(row.arquivo)}" style="margin-bottom:5px;min-height:28px;padding:3px 7px;border:1px solid #bdcbd9;border-radius:4px;font:600 12px 'Segoe UI',Arial,sans-serif;color:#163c5b;background:#edf3f8;">
+                <option value="Publicação" ${row.tipo_expediente === 'Publicação' ? 'selected' : ''}>Publicação</option>
+                <option value="Intimação" ${row.tipo_expediente === 'Intimação' ? 'selected' : ''}>Intimação</option>
+              </select>
               <textarea class="despacho-input" data-idx="${idx}" maxlength="255" aria-label="Despacho para ${escapeHtml(row.arquivo)}">${escapeHtml(row.despacho)}</textarea>
             </td>
             <td>
@@ -1771,6 +1823,21 @@
           const idx = Number(e.target.dataset.idx);
           state.rows[idx].selected = e.target.checked;
           updateStats();
+        });
+      });
+
+      tbody.querySelectorAll('.row-tipo-select').forEach(el => {
+        el.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          const novoTipo = e.target.value;
+          const r = state.rows[idx];
+          r.tipo_expediente = novoTipo;
+          r.tipo_alterado_manualmente = true;
+          r.despacho = aplicarPrefixoExpediente(r.despacho, novoTipo);
+          if (!r.editado_manualmente) {
+            recalcularLinhasPorAba();
+          }
+          renderTable();
         });
       });
 
@@ -1902,33 +1969,39 @@
         document.getElementById('folderPath').textContent = state.pasta;
         atualizarSelectSubpastas(data.subpastas || [], state.subpasta);
 
-        state.rows = (data.arquivos || []).map(arq => ({
-          selected: Boolean(arq.numero),
-          arquivo: arq.arquivo,
-          numero_original: arq.numero_original || '',
-          numero: arq.numero || '',
-          destinatario: arq.destinatario || '',
-          tem_procurador_no_nome: Boolean(arq.tem_procurador_no_nome),
-          editado_manualmente: false,
-          despacho_padrao_arquivo: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
-          despacho: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
-          eh_trt: Boolean(arq.eh_trt),
-          trt_final: arq.trt_final ?? null,
-          trt_final_str: arq.trt_final_str || '',
-          trt_segmento: arq.trt_segmento || '',
-          trt_regra_id: '',
-          trt_faixa_label: '',
-          trt_em_ferias: false,
-          trt_titular: '',
-          trt_procurador_efetivo: '',
-          trt_despacho: '',
-          codigo_instancia: '',
-          status: arq.numero ? 'aguardando' : 'erro',
-          mensagem: arq.numero ? '' : 'Número de processo não identificado no nome do arquivo.',
-          processo: null,
-          ultima_atualizacao: null,
-          opcoes_instancia: [],
-        }));
+        const tipoGlobal = document.getElementById('selectTipoPadrao').value || 'Publicação';
+        state.rows = (data.arquivos || []).map(arq => {
+          const tipoDetectado = arq.tipo_expediente === 'Intimação' ? 'Intimação' : tipoGlobal;
+          return {
+            selected: Boolean(arq.numero),
+            arquivo: arq.arquivo,
+            numero_original: arq.numero_original || '',
+            numero: arq.numero || '',
+            destinatario: arq.destinatario || '',
+            tem_procurador_no_nome: Boolean(arq.tem_procurador_no_nome),
+            tipo_expediente: tipoDetectado,
+            tipo_alterado_manualmente: arq.tipo_expediente === 'Intimação',
+            editado_manualmente: false,
+            despacho_padrao_arquivo: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
+            despacho: arq.despacho_sugerido || 'Publicação encaminhada por e-mail.',
+            eh_trt: Boolean(arq.eh_trt),
+            trt_final: arq.trt_final ?? null,
+            trt_final_str: arq.trt_final_str || '',
+            trt_segmento: arq.trt_segmento || '',
+            trt_regra_id: '',
+            trt_faixa_label: '',
+            trt_em_ferias: false,
+            trt_titular: '',
+            trt_procurador_efetivo: '',
+            trt_despacho: '',
+            codigo_instancia: '',
+            status: arq.numero ? 'aguardando' : 'erro',
+            mensagem: arq.numero ? '' : 'Número de processo não identificado no nome do arquivo.',
+            processo: null,
+            ultima_atualizacao: null,
+            opcoes_instancia: [],
+          };
+        });
 
         recalcularLinhasPorAba();
         if (state.activeTab === 'trt') {
@@ -1978,6 +2051,7 @@
               arquivo: r.arquivo,
               numero: r.numero,
               despacho: r.despacho,
+              tipo_expediente: r.tipo_expediente || 'Publicação',
               usar_responsavel_secad: usarRespSecad,
               codigo_instancia: r.codigo_instancia || '',
               autor: r.processo ? r.processo.autor : '',
@@ -2529,6 +2603,10 @@
       document.getElementById('cfgSenhaExclusao').placeholder = cfg.tem_senha_exclusao
         ? 'Senha de exclusão já configurada (deixe em branco para manter)'
         : 'Opcional — deixe em branco se não utilizar exclusões';
+      document.getElementById('cfgGithubToken').value = '';
+      document.getElementById('cfgGithubToken').placeholder = cfg.tem_github_token
+        ? 'Token GitHub já configurado (deixe em branco para manter)'
+        : 'Fine-Grained PAT com permissão Contents: Read-only (para repo privado)';
 
       const fonteDesc = cfg.fonte === 'perfil_criptografado'
         ? `Origem atual: perfil Windows criptografado (${cfg.caminho_config || ''})`
@@ -2572,6 +2650,7 @@
       const password = document.getElementById('cfgSenha').value;
       const base_url = document.getElementById('cfgBaseUrl').value.trim();
       const delete_password = document.getElementById('cfgSenhaExclusao').value;
+      const github_token = document.getElementById('cfgGithubToken').value.trim();
 
       if (!username) {
         mostrarAlertaConfig('Informe o usuário do SECAD.');
@@ -2597,8 +2676,10 @@
             password,
             base_url,
             delete_password,
+            github_token,
             manter_senha_atual: Boolean(state.config.configurado),
             manter_senha_exclusao_atual: true,
+            manter_github_token_atual: true,
             testar_conexao: true,
           }),
         });
@@ -2647,6 +2728,115 @@
       showBanner('Painel encerrado. Você pode fechar esta aba do navegador.', 'info');
       setBusy(true);
     }
+
+    let ultimaInfoAtualizacao = null;
+
+    async function verificarAtualizacaoGithub(abrirModal = true) {
+      const box = document.getElementById('updStatusBox');
+      const det = document.getElementById('updDetalhes');
+      const notas = document.getElementById('updNotas');
+      const btnBaixar = document.getElementById('btnBaixarUpdAgora');
+      const btnVer = document.getElementById('btnVerificarUpdAgora');
+
+      if (abrirModal) {
+        const dlg = document.getElementById('modalAtualizacao');
+        if (!dlg.open) dlg.showModal();
+      }
+
+      box.className = 'alert-banner';
+      box.textContent = 'Consultando última versão no GitHub...';
+      det.textContent = '';
+      notas.classList.add('hidden');
+      btnBaixar.classList.add('hidden');
+      btnVer.disabled = true;
+
+      try {
+        const res = await fetch('/api/atualizacao/verificar');
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Não foi possível verificar atualizações.');
+        }
+        ultimaInfoAtualizacao = data;
+        box.className = 'alert-banner ' + (data.atualizacao_disponivel ? 'warning' : (data.precisa_token ? 'warning' : 'success'));
+        box.textContent = data.mensagem || '';
+
+        const partes = [`Versão instalada: v${data.versao_atual}`];
+        if (data.versao_disponivel) partes.push(`Última Release no GitHub: v${data.versao_disponivel}`);
+        if (data.asset_nome) {
+          const mb = data.asset_tamanho ? ` (${(data.asset_tamanho / (1024 * 1024)).toFixed(2)} MB)` : '';
+          partes.push(`Arquivo: ${data.asset_nome}${mb}`);
+        }
+        det.textContent = partes.join(' · ');
+
+        if (data.notas) {
+          notas.textContent = data.notas;
+          notas.classList.remove('hidden');
+        }
+        if (data.atualizacao_disponivel && data.asset_nome) {
+          btnBaixar.classList.remove('hidden');
+          btnBaixar.textContent = `Baixar ${data.asset_nome}`;
+        }
+      } catch (err) {
+        box.className = 'alert-banner error';
+        box.textContent = `Erro ao verificar atualizações: ${err.message}`;
+      } finally {
+        btnVer.disabled = false;
+      }
+    }
+
+    async function baixarAtualizacaoGithub() {
+      if (!ultimaInfoAtualizacao || !ultimaInfoAtualizacao.asset_nome) return;
+      const box = document.getElementById('updStatusBox');
+      const btnBaixar = document.getElementById('btnBaixarUpdAgora');
+      btnBaixar.disabled = true;
+      btnBaixar.textContent = 'Baixando executável...';
+      box.className = 'alert-banner';
+      box.textContent = `Baixando ${ultimaInfoAtualizacao.asset_nome} do GitHub...`;
+
+      try {
+        const res = await fetch('/api/atualizacao/baixar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            asset_api_url: ultimaInfoAtualizacao.asset_api_url,
+            asset_download_url: ultimaInfoAtualizacao.asset_download_url,
+            asset_nome: ultimaInfoAtualizacao.asset_nome,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.erro || 'Falha ao baixar a atualização.');
+        }
+        box.className = 'alert-banner success';
+        box.textContent = data.mensagem;
+        btnBaixar.classList.add('hidden');
+      } catch (err) {
+        box.className = 'alert-banner error';
+        box.textContent = `Erro no download: ${err.message}`;
+      } finally {
+        btnBaixar.disabled = false;
+      }
+    }
+
+    document.getElementById('selectTipoPadrao').addEventListener('change', (e) => {
+      const novoTipo = e.target.value;
+      state.rows.forEach(r => {
+        if (!r.tipo_alterado_manualmente) {
+          r.tipo_expediente = novoTipo;
+          if (!r.editado_manualmente) {
+            r.despacho = aplicarPrefixoExpediente(r.despacho, novoTipo);
+          }
+        }
+      });
+      recalcularLinhasPorAba();
+      renderTable();
+    });
+
+    document.getElementById('btnAtualizacoes').addEventListener('click', () => verificarAtualizacaoGithub(true));
+    document.getElementById('btnVerificarUpdAgora').addEventListener('click', () => verificarAtualizacaoGithub(false));
+    document.getElementById('btnBaixarUpdAgora').addEventListener('click', baixarAtualizacaoGithub);
+    document.getElementById('btnFecharAtualizacao').addEventListener('click', () => document.getElementById('modalAtualizacao').close());
+    document.getElementById('btnCancelarUpd').addEventListener('click', () => document.getElementById('modalAtualizacao').close());
 
     document.getElementById('formConfig').addEventListener('submit', salvarConfigModal);
     document.getElementById('btnDadosAcesso').addEventListener('click', () => abrirModalConfig(false));

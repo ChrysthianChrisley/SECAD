@@ -17,7 +17,9 @@ import re
 import socket
 import sys
 import threading
+import urllib.error
 import urllib.parse
+import urllib.request
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -44,7 +46,7 @@ from secad_config import (
     salvar_config,
     salvar_trt_regras,
 )
-from secad_version import APP_BUILD_DATE, APP_NAME, APP_VERSION
+from secad_version import APP_BUILD_DATE, APP_NAME, APP_VERSION, UPDATE_CHECK_URL
 
 
 MODO_EXECUTAVEL = bool(getattr(sys, "frozen", False))
@@ -116,13 +118,17 @@ def listar_pdfs(pasta_pdf: Path, subpasta: str = "") -> tuple[list[dict[str, Any
     return itens, alvo, rel
 
 
-def _aplicar_ferias_se_titular(responsavel: str, trt_regras: list[dict[str, Any]] | None) -> str:
+def _aplicar_ferias_se_titular(
+    responsavel: str,
+    trt_regras: list[dict[str, Any]] | None,
+    tipo_expediente: str = "Publicação",
+) -> str:
     """
     Se o Responsável do SECAD corresponder a um procurador marcado como 'em férias' nas regras TRT
     (ex.: processo do interior como 5.01.0265), aplica a substituição e o aviso de férias.
     """
     if not responsavel:
-        return montar_despacho_responsavel(responsavel)
+        return montar_despacho_responsavel(responsavel, tipo_expediente=tipo_expediente)
     if trt_regras:
         resp_norm = normalizar_texto_comparacao(responsavel)
         for regra in trt_regras:
@@ -132,8 +138,128 @@ def _aplicar_ferias_se_titular(responsavel: str, trt_regras: list[dict[str, Any]
             titular_sem_titulo = re.sub(r"^Dr(?:a|ª|º)?\.?\s+", "", titular_raw, flags=re.IGNORECASE).strip()
             titular_norm = normalizar_texto_comparacao(titular_sem_titulo)
             if titular_norm and (titular_norm in resp_norm or resp_norm.startswith(titular_norm)):
-                return montar_despacho_procurador(regra["substituto"], ferias_titular=titular_raw)
-    return montar_despacho_responsavel(responsavel)
+                return montar_despacho_procurador(
+                    regra["substituto"],
+                    ferias_titular=titular_raw,
+                    tipo_expediente=tipo_expediente,
+                )
+    return montar_despacho_responsavel(responsavel, tipo_expediente=tipo_expediente)
+
+
+def _parse_semver(tag: str) -> tuple[int, int, int]:
+    m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", str(tag or ""))
+    if not m:
+        return (0, 0, 0)
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
+
+
+def verificar_atualizacao_github(github_token: str = "") -> dict[str, Any]:
+    """Consulta a última Release no GitHub (público ou privado com token) e compara SemVer."""
+    if not UPDATE_CHECK_URL:
+        return {
+            "ok": False,
+            "erro": "URL de atualização (UPDATE_CHECK_URL) não configurada em secad_version.py.",
+        }
+
+    headers = {
+        "User-Agent": f"{APP_NAME}/{APP_VERSION}",
+        "Accept": "application/vnd.github+json",
+    }
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+
+    req = urllib.request.Request(UPDATE_CHECK_URL, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403, 404):
+            dica = (
+                "Para repositório privado no GitHub, informe um Token GitHub (Fine-Grained PAT com permissão Contents: Read-only) em 'Dados de acesso'."
+                if not github_token
+                else "Verifique se o Token GitHub informado tem permissão 'Contents: Read-only' no repositório e se já existe ao menos uma Release publicada."
+            )
+            return {
+                "ok": True,
+                "versao_atual": APP_VERSION,
+                "versao_disponivel": "",
+                "atualizacao_disponivel": False,
+                "precisa_token": not bool(github_token),
+                "mensagem": f"Não foi possível consultar Releases (HTTP {exc.code}). {dica}",
+            }
+        raise SecadError(f"Erro HTTP {exc.code} ao consultar atualizações no GitHub: {exc.reason}") from exc
+    except urllib.error.URLError as exc:
+        raise SecadError(f"Falha de conexão ao verificar atualizações no GitHub: {exc}") from exc
+
+    tag = str(data.get("tag_name") or "").strip()
+    ver_remota = tag.lstrip("vV")
+    atualizacao_disp = _parse_semver(ver_remota) > _parse_semver(APP_VERSION)
+
+    assets = data.get("assets") or []
+    exe_asset = next((a for a in assets if str(a.get("name", "")).lower().endswith(".exe")), None)
+
+    return {
+        "ok": True,
+        "versao_atual": APP_VERSION,
+        "versao_disponivel": ver_remota or tag,
+        "tag_name": tag,
+        "atualizacao_disponivel": atualizacao_disp,
+        "nome_release": str(data.get("name") or tag),
+        "notas": str(data.get("body") or "").strip()[:600],
+        "html_url": str(data.get("html_url") or ""),
+        "asset_nome": str(exe_asset.get("name") or "") if exe_asset else "",
+        "asset_api_url": str(exe_asset.get("url") or "") if exe_asset else "",
+        "asset_download_url": str(exe_asset.get("browser_download_url") or "") if exe_asset else "",
+        "asset_tamanho": int(exe_asset.get("size") or 0) if exe_asset else 0,
+        "precisa_token": False,
+        "mensagem": (
+            f"Nova versão disponível: v{ver_remota} (você está na v{APP_VERSION})."
+            if atualizacao_disp
+            else f"Você já está na versão mais recente (v{APP_VERSION})."
+        ),
+    }
+
+
+def baixar_atualizacao_github(
+    asset_api_url: str,
+    asset_download_url: str,
+    asset_nome: str,
+    github_token: str = "",
+) -> dict[str, Any]:
+    """Baixa o executável da Release do GitHub (suporta repositório privado via API asset URL)."""
+    nome_seguro = Path(asset_nome or "SECAD_Andamentos_novo.exe").name
+    if not nome_seguro.lower().endswith(".exe"):
+        nome_seguro += ".exe"
+
+    url = asset_api_url if (github_token and asset_api_url) else (asset_download_url or asset_api_url)
+    if not url:
+        raise SecadError("URL de download do executável não informada na Release.")
+
+    headers = {
+        "User-Agent": f"{APP_NAME}/{APP_VERSION}",
+        "Accept": "application/octet-stream",
+    }
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+
+    destino = APP_DIR / nome_seguro
+    req = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            conteudo = resp.read()
+    except urllib.error.HTTPError as exc:
+        raise SecadError(f"Erro HTTP {exc.code} ao baixar executável do GitHub: {exc.reason}") from exc
+    except urllib.error.URLError as exc:
+        raise SecadError(f"Falha de conexão ao baixar executável do GitHub: {exc}") from exc
+
+    destino.write_bytes(conteudo)
+    return {
+        "ok": True,
+        "arquivo_salvo": str(destino),
+        "nome_arquivo": nome_seguro,
+        "tamanho_bytes": len(conteudo),
+        "mensagem": f"Nova versão salva em {destino}. Feche este painel e abra {nome_seguro}.",
+    }
 
 
 def normalizar_texto_comparacao(texto: str) -> str:
@@ -149,6 +275,7 @@ def _processar_andamento_processo(
     evitar_duplicidade: bool = True,
     usar_responsavel_secad: bool = False,
     trt_regras: list[dict[str, Any]] | None = None,
+    tipo_expediente: str = "Publicação",
 ) -> dict[str, Any]:
     """
     Executa verificação ou gravação de andamento em um processo já localizado/criado,
@@ -158,7 +285,11 @@ def _processar_andamento_processo(
     despacho_final = despacho
 
     if usar_responsavel_secad and proc.get("responsavel"):
-        despacho_final = _aplicar_ferias_se_titular(proc["responsavel"], trt_regras)
+        despacho_final = _aplicar_ferias_se_titular(
+            proc["responsavel"],
+            trt_regras,
+            tipo_expediente=tipo_expediente,
+        )
 
     try:
         data_servidor, andamentos = client.listar_andamentos(codigo)
@@ -253,6 +384,7 @@ def executar_lote_secad(
             despacho = str(item.get("despacho", "")).strip()
             codigo_forcado = str(item.get("codigo_instancia", "")).strip()
             usar_responsavel_secad = bool(item.get("usar_responsavel_secad", False))
+            tipo_expediente = str(item.get("tipo_expediente") or "Publicação").strip()
 
             base_res: dict[str, Any] = {
                 "arquivo": arquivo,
@@ -319,6 +451,7 @@ def executar_lote_secad(
                 evitar_duplicidade=evitar_duplicidade,
                 usar_responsavel_secad=usar_responsavel_secad,
                 trt_regras=trt_regras,
+                tipo_expediente=tipo_expediente,
             )
             base_res.update(etapa)
             resultados.append(base_res)
@@ -345,6 +478,7 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
             "username": info["username"],
             "tem_senha": bool(info["password"]),
             "tem_senha_exclusao": bool(info["delete_password"]),
+            "tem_github_token": bool(info.get("github_token")),
             "caminho_config": info["caminho_config"],
             "pasta_pdf": str(pasta_pdf),
             "modo_executavel": MODO_EXECUTAVEL,
@@ -441,6 +575,17 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
                 )
                 return
 
+            if path == "/api/atualizacao/verificar":
+                try:
+                    info = resolver_credenciais(env_path)
+                    res_upd = verificar_atualizacao_github(info.get("github_token", ""))
+                    self._send_json(HTTPStatus.OK, res_upd)
+                except SecadError as exc:
+                    self._send_json(HTTPStatus.BAD_GATEWAY, {"ok": False, "erro": str(exc)})
+                except Exception as exc:
+                    self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "erro": str(exc)})
+                return
+
             if path == "/api/config":
                 self._send_json(HTTPStatus.OK, resumo_config_publico())
                 return
@@ -469,6 +614,7 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
                 "/api/config/limpar",
                 "/api/trt-regras",
                 "/api/trt-regras/restaurar",
+                "/api/atualizacao/baixar",
                 "/api/encerrar",
                 "/api/verificar",
                 "/api/atualizar",
@@ -519,14 +665,27 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
                     )
                     return
 
+                if path == "/api/atualizacao/baixar":
+                    info = resolver_credenciais(env_path)
+                    res_dl = baixar_atualizacao_github(
+                        asset_api_url=str(body.get("asset_api_url") or ""),
+                        asset_download_url=str(body.get("asset_download_url") or ""),
+                        asset_nome=str(body.get("asset_nome") or ""),
+                        github_token=info.get("github_token", ""),
+                    )
+                    self._send_json(HTTPStatus.OK, res_dl)
+                    return
+
                 if path == "/api/config":
                     atual = resolver_credenciais(env_path)
                     base_url = (str(body.get("base_url") or "") or atual["base_url"] or DEFAULT_BASE_URL).strip()
                     username = str(body.get("username") or "").strip()
                     password = str(body.get("password") or "")
                     delete_password = str(body.get("delete_password") or "")
+                    github_token = str(body.get("github_token") or "").strip()
                     manter_senha_atual = bool(body.get("manter_senha_atual", True))
                     manter_senha_exc_atual = bool(body.get("manter_senha_exclusao_atual", True))
+                    manter_github_token_atual = bool(body.get("manter_github_token_atual", True))
                     testar_conexao = bool(body.get("testar_conexao", True))
 
                     if not username:
@@ -538,6 +697,8 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
                             raise SecadError("Informe a senha do SECAD.")
                     if not delete_password and manter_senha_exc_atual and atual.get("delete_password"):
                         delete_password = atual["delete_password"]
+                    if not github_token and manter_github_token_atual and atual.get("github_token"):
+                        github_token = atual["github_token"]
 
                     if testar_conexao:
                         with SecadClient(base_url, username, password):
@@ -548,6 +709,7 @@ def criar_handler(pasta_pdf: Path, env_path: Path | None = None, shutdown_callba
                         username=username,
                         password=password,
                         delete_password=delete_password,
+                        github_token=github_token,
                     )
                     opcoes_cache["dados"] = None
                     res = resumo_config_publico()

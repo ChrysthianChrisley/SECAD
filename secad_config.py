@@ -235,6 +235,7 @@ def ler_config_salva() -> dict[str, str] | None:
         "username": str(dados.get("username") or "").strip(),
         "password": _desproteger_segredo(str(dados.get("password_enc") or "")),
         "delete_password": _desproteger_segredo(str(dados.get("delete_password_enc") or "")),
+        "github_token": _desproteger_segredo(str(dados.get("github_token_enc") or "")),
     }
 
 
@@ -243,6 +244,7 @@ def salvar_config(
     username: str,
     password: str,
     delete_password: str = "",
+    github_token: str = "",
 ) -> Path:
     """Salva as credenciais criptografadas no perfil do usuário atual."""
     caminho = obter_caminho_config()
@@ -252,6 +254,7 @@ def salvar_config(
         "username": username.strip(),
         "password_enc": _proteger_segredo(password),
         "delete_password_enc": _proteger_segredo(delete_password),
+        "github_token_enc": _proteger_segredo(github_token),
     }
     caminho.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return caminho
@@ -288,6 +291,7 @@ def resolver_credenciais(env_path: Path | None = None) -> dict[str, Any]:
     username = os.environ.get("SECAD_USERNAME", "").strip()
     password = os.environ.get("SECAD_PASSWORD", "").strip()
     delete_password = os.environ.get("SECAD_DELETE_PASSWORD", "").strip()
+    github_token = os.environ.get("SECAD_GITHUB_TOKEN", "").strip()
 
     if username and password:
         return {
@@ -295,6 +299,7 @@ def resolver_credenciais(env_path: Path | None = None) -> dict[str, Any]:
             "username": username,
             "password": password,
             "delete_password": delete_password,
+            "github_token": (salva.get("github_token") if salva else "") or github_token,
             "configurado": True,
             "fonte": "env",
             "caminho_config": str(obter_caminho_config()),
@@ -305,6 +310,7 @@ def resolver_credenciais(env_path: Path | None = None) -> dict[str, Any]:
         "username": (salva.get("username") if salva else username) or "",
         "password": "",
         "delete_password": "",
+        "github_token": (salva.get("github_token") if salva else "") or github_token,
         "configurado": False,
         "fonte": "nenhuma",
         "caminho_config": str(obter_caminho_config()),

@@ -98,18 +98,29 @@ def formatar_tratamento_procurador(nome_ou_titulo: str) -> tuple[str, str]:
     return ("ao", f"Dr. {nome_limpo}")
 
 
-def montar_despacho_procurador(procurador: str, ferias_titular: str = "") -> str:
+def montar_despacho_procurador(
+    procurador: str,
+    ferias_titular: str = "",
+    tipo_expediente: str = "Publicação",
+) -> str:
     """
-    Monta o despacho padrão, incluindo aviso de férias quando informado.
+    Monta o despacho padrão ('Publicação' ou 'Intimação'), incluindo aviso de férias quando informado.
     Ex.:
       'Publicação encaminhada por e-mail ao Dr. Leonardo Rocha.'
-      'Publicação encaminhada por e-mail ao Dr. Leonardo Rocha. (Férias Dr. Gustavo)'
+      'Intimação encaminhada por e-mail à Dra. Marcela.'
+      'Intimação encaminhada por e-mail ao Dr. Leonardo Rocha. (Férias Dr. Gustavo)'
     """
+    tipo_norm = (tipo_expediente or "Publicação").strip()
+    if tipo_norm.lower() in ("intimacao", "intimação"):
+        prefixo = "Intimação"
+    else:
+        prefixo = "Publicação"
+
     artigo, titulo_nome = formatar_tratamento_procurador(procurador)
     if not titulo_nome:
-        base = "Publicação encaminhada por e-mail."
+        base = f"{prefixo} encaminhada por e-mail."
     else:
-        base = f"Publicação encaminhada por e-mail {artigo} {titulo_nome}."
+        base = f"{prefixo} encaminhada por e-mail {artigo} {titulo_nome}."
 
     if ferias_titular and ferias_titular.strip():
         _, titular_fmt = formatar_tratamento_procurador(ferias_titular)
@@ -118,9 +129,9 @@ def montar_despacho_procurador(procurador: str, ferias_titular: str = "") -> str
     return base
 
 
-def montar_despacho_responsavel(responsavel: str) -> str:
+def montar_despacho_responsavel(responsavel: str, tipo_expediente: str = "Publicação") -> str:
     """Monta o texto do despacho usando o nome encontrado em 'Responsável:' no SECAD."""
-    return montar_despacho_procurador(responsavel)
+    return montar_despacho_procurador(responsavel, tipo_expediente=tipo_expediente)
 
 
 def extrair_dados_nome_pdf(nome_arquivo: str) -> dict[str, Any]:
@@ -184,12 +195,14 @@ def extrair_dados_nome_pdf(nome_arquivo: str) -> dict[str, Any]:
             destinatario = m_pg.group(1).upper()
             tipo_destinatario = "setor"
 
+    tipo_expediente = "Intimação" if re.search(r"intima[cç][aã]o", base, flags=re.IGNORECASE) else "Publicação"
+
     if tipo_destinatario == "dra":
-        despacho = f"Publicação encaminhada por e-mail à {destinatario.rstrip('.')}."
+        despacho = f"{tipo_expediente} encaminhada por e-mail à {destinatario.rstrip('.')}."
     elif tipo_destinatario == "dr":
-        despacho = f"Publicação encaminhada por e-mail ao {destinatario.rstrip('.')}."
+        despacho = f"{tipo_expediente} encaminhada por e-mail ao {destinatario.rstrip('.')}."
     else:
-        despacho = "Publicação encaminhada por e-mail."
+        despacho = f"{tipo_expediente} encaminhada por e-mail."
 
     # Identificação TRT (Justiça do Trabalho = dígito J=5 no padrão CNJ 20 dígitos ou menção "TRT" no nome)
     eh_trt = bool(re.search(r"\bTRT\b", base, flags=re.IGNORECASE))
@@ -216,6 +229,7 @@ def extrair_dados_nome_pdf(nome_arquivo: str) -> dict[str, Any]:
         "destinatario": destinatario,
         "tipo_destinatario": tipo_destinatario,
         "tem_procurador_no_nome": tem_procurador_no_nome,
+        "tipo_expediente": tipo_expediente,
         "despacho_sugerido": despacho,
         "eh_trt": eh_trt,
         "trt_final": trt_final,
