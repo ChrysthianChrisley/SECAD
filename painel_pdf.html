@@ -1962,8 +1962,9 @@
 
       setBusy(true);
       try {
-        const url = subpastaExplicita !== null
-          ? `/api/arquivos?subpasta=${encodeURIComponent(subpastaExplicita)}`
+        const subVal = typeof subpastaExplicita === 'string' ? subpastaExplicita : null;
+        const url = subVal !== null
+          ? `/api/arquivos?subpasta=${encodeURIComponent(subVal)}`
           : '/api/arquivos';
         const res = await fetch(url);
         const data = await res.json();
@@ -2852,8 +2853,8 @@
     document.getElementById('btnLimparConfig').addEventListener('click', limparConfigModal);
     document.getElementById('btnEncerrarApp').addEventListener('click', encerrarPainel);
 
-    document.getElementById('btnRecarregar').addEventListener('click', carregarArquivos);
-    document.getElementById('btnRecarregarTab').addEventListener('click', carregarArquivos);
+    document.getElementById('btnRecarregar').addEventListener('click', () => carregarArquivos(state.subpasta));
+    document.getElementById('btnRecarregarTab').addEventListener('click', () => carregarArquivos(state.subpasta));
     document.getElementById('btnVerificar').addEventListener('click', () => {
       if (!state.config.configurado) { abrirModalConfig(true); return; }
       executarAcao('/api/verificar', 'Verificando processos');
