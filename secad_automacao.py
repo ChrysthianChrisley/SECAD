@@ -4,10 +4,10 @@ Automação portátil para o sistema SECAD (PGUERJ).
 Usa apenas a biblioteca padrão do Python 3 (sem dependências externas).
 
 Exemplos:
-  python secad_automacao.py consultar --processo 02123820920188190001
+  python secad_automacao.py consultar --processo 00000000020268190001
   python secad_automacao.py consultar --arquivo Lista_processos.txt --saida-csv resultados.csv
-  python secad_automacao.py andamento --processo 02123820920188190001 --descricao "Texto" --dry-run
-  python secad_automacao.py excluir-andamento --processo 02123820920188190001 --id 366776
+  python secad_automacao.py andamento --processo 00000000020268190001 --descricao "Texto" --dry-run
+  python secad_automacao.py excluir-andamento --processo 00000000020268190001 --id 123456
 """
 
 from __future__ import annotations
@@ -139,11 +139,11 @@ def extrair_dados_nome_pdf(nome_arquivo: str) -> dict[str, Any]:
     Extrai número do processo e destinatário (Dr./Dra. ou setor) a partir do nome do PDF.
 
     Exemplos suportados:
-      - 0803489-93.2025.8.19.0078.pdf
-      - 08034899320258190078.pdf
-      - 0803489-93.2025.8.19.0078 - PG-03.pdf
-      - Dr. Leonardo - 20020010098048 - SIRLENE.pdf
-      - Dra. Priscila Silva - 0212382-09.2018.8.19.0001 - Autor.pdf
+      - 0000001-00.2026.8.19.0001.pdf
+      - 00000010020268190001.pdf
+      - 0000001-00.2026.8.19.0001 - PG-03.pdf
+      - Dr. Leonardo - 20260010000001 - PARTE EXEMPLO.pdf
+      - Dra. Priscila Silva - 0000000-00.2026.8.19.0001 - Autor.pdf
     """
     base = Path(nome_arquivo).stem.strip()
 

@@ -31,11 +31,11 @@ Este documento descreve o fluxo HTTP real do sistema **SECAD** (`http://secad.pg
   - `txtProcTipoCampo`: `Numero`
   - `btnConsultar`: `Ok`
 - **Busca direta por número:** `POST /Processos/BDProcessoConRespNumeroProc.asp`
-  - `txtNumero`: número do processo **sem pontuação** (apenas dígitos, ex.: `02123820920188190001`). Números com máscara CNJ (`0212382-09.2018.8.19.0001`) não retornam resultados.
+  - `txtNumero`: número do processo **sem pontuação** (apenas dígitos, ex.: `00000000020268190001`). Números com máscara CNJ (`0000000-00.2026.8.19.0001`) não retornam resultados.
   - `btnConsultar`: `Ok`
   - `txtProcTipoTudo`: `Todos` | `Ativos` | `Findos`
   - `txtProcTipoCampo`: `Numero`
-- **Retorno:** Tabela com os processos correspondentes contendo `Autor`, `Número`, `Juízo`, `Setor`, `Responsável`, `Findo (S/N)` e o identificador interno `txtCODIGO_INSTANCIA_DG` (ex.: `021238209201881900011JEFazRJ`).
+- **Retorno:** Tabela com os processos correspondentes contendo `Autor`, `Número`, `Juízo`, `Setor`, `Responsável`, `Findo (S/N)` e o identificador interno `txtCODIGO_INSTANCIA_DG` (ex.: `000000000202681900011JEFazRJ`).
   - Se não houver resultado, o HTML contém `Nenhum item a ser mostrado!`.
   - Um mesmo número pode retornar mais de um registro caso exista em mais de um juízo/instância.
 

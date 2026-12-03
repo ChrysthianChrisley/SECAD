@@ -140,10 +140,10 @@ Para consultar ou registrar andamentos em vários processos, crie ou edite um ar
 
 ```text
 # Comentários iniciados com # e linhas em branco são ignorados
-02123820920188190001
-0012300-57.2007.5.01.0046
-51230093120264025101
-00123218820258190001
+00000000020268190001
+0000002-00.2026.5.01.0001
+00000030020264025101
+00000040020268190001
 ```
 
 Pontuação (`.`, `-`, `/`) e espaços são removidos automaticamente antes da busca no SECAD.
@@ -177,11 +177,11 @@ Para distribuir a ferramenta para outros usuários do setor sem necessidade de i
 Para atualizar andamentos diariamente a partir de arquivos PDF colocados na pasta `Documentos_PDF`:
 
 1. Coloque os arquivos `.pdf` na pasta `Documentos_PDF`. Formatos de nome suportados:
-   - `0803489-93.2025.8.19.0078.pdf`
-   - `08034899320258190078.pdf`
-   - `0803489-93.2025.8.19.0078 - PG-03.pdf`
-   - `Dr. Leonardo - 20020010098048 - SIRLENE.pdf`
-   - `Dra. Priscila - 0212382-09.2018.8.19.0001 - Autor.pdf`
+   - `0000001-00.2026.8.19.0001.pdf`
+   - `00000010020268190001.pdf`
+   - `0000001-00.2026.8.19.0001 - PG-03.pdf`
+   - `Dr. Leonardo - 20260010000001 - PARTE EXEMPLO.pdf`
+   - `Dra. Priscila - 0000000-00.2026.8.19.0001 - Autor.pdf`
 2. Inicie o painel dando duplo clique em `iniciar_painel.bat` ou executando:
    ```powershell
    python secad_painel.py
@@ -220,7 +220,7 @@ Exemplos:
 
 ```powershell
 # Consultar um processo único
-python secad_automacao.py consultar --processo 02123820920188190001
+python secad_automacao.py consultar --processo 00000000020268190001
 
 # Consultar processos em lote a partir de Lista_processos.txt
 python secad_automacao.py consultar --arquivo Lista_processos.txt
@@ -247,13 +247,13 @@ Exemplos:
 
 ```powershell
 # Simular antes de gravar (recomendado)
-python secad_automacao.py andamento --processo 02123820920188190001 --descricao "Ciência registrada." --dry-run
+python secad_automacao.py andamento --processo 00000000020268190001 --descricao "Ciência registrada." --dry-run
 
 # Gravar andamento com a data atual do servidor
-python secad_automacao.py andamento --processo 02123820920188190001 --descricao "Ciência registrada."
+python secad_automacao.py andamento --processo 00000000020268190001 --descricao "Ciência registrada."
 
 # Gravar andamento com data específica
-python secad_automacao.py andamento --processo 02123820920188190001 --data 26/11/2026 --descricao "Ciência registrada."
+python secad_automacao.py andamento --processo 00000000020268190001 --data 26/11/2026 --descricao "Ciência registrada."
 
 # Simular gravação em lote para todos os processos de Lista_processos.txt
 python secad_automacao.py andamento --arquivo Lista_processos.txt --descricao "Verificação periódica." --dry-run
@@ -275,7 +275,7 @@ Exclui um andamento específico pelo seu identificador interno (`txtProcAndament
 Exemplo:
 
 ```powershell
-python secad_automacao.py excluir-andamento --processo 02123820920188190001 --id 366776
+python secad_automacao.py excluir-andamento --processo 00000000020268190001 --id 123456
 ```
 
 ---
